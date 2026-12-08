@@ -421,13 +421,13 @@ Greenfield — no existing data. The database is rebuildable from `data/recipes/
 
 #### Automated
 
-- [x] 4.1 Corpus validates: `uv run meal-prep recipes validate`
-- [x] 4.2 Corpus tests pass: `uv run pytest tests/recipes/test_corpus.py`
-- [x] 4.3 Corpus seeds: `uv run meal-prep recipes seed` reports ~30 inserted and 0 errors
-- [x] 4.4 Full suite passes: `uv run pytest && uv run mypy src && uv run ruff check`
+- [x] 4.1 Corpus validates: `uv run meal-prep recipes validate` — 46b8aee
+- [x] 4.2 Corpus tests pass: `uv run pytest tests/recipes/test_corpus.py` — 46b8aee
+- [x] 4.3 Corpus seeds: `uv run meal-prep recipes seed` reports ~30 inserted and 0 errors — 46b8aee
+- [x] 4.4 Full suite passes: `uv run pytest && uv run mypy src && uv run ruff check` — 46b8aee
 
 #### Manual
 
-- [x] 4.5 User has reviewed every recipe (times realistic, quantities plausible, category honest) and would actually cook them
-- [x] 4.6 Smoke queries return sensible results: `search "quick vegetable dinner" --slot dinner --min-fridge-days 3`, `search --slot breakfast --freezable`, `search "chicken" --veg`
-- [x] 4.7 `recipe.schema.json` and the drafting prompt are committed and usable for adding a recipe later
+- [x] 4.5 User has reviewed every recipe (times realistic, quantities plausible, category honest) and would actually cook them — 46b8aee
+- [x] 4.6 Smoke queries return sensible results: `search "quick vegetable dinner" --slot dinner --min-fridge-days 3`, `search --slot breakfast --freezable`, `search "chicken" --veg` — 46b8aee
+- [x] 4.7 `recipe.schema.json` and the drafting prompt are committed and usable for adding a recipe later — 46b8aee

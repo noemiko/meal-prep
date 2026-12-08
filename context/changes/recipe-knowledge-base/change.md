@@ -1,7 +1,7 @@
 ---
 change_id: recipe-knowledge-base
 title: Recipe knowledge base with cooking and keeping times
-status: implementing
+status: implemented
 created: 2026-12-08
 updated: 2026-12-08
 archived_at: null
