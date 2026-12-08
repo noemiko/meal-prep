@@ -6,9 +6,11 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
+from pydantic import ValidationError
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
+from meal_prep.plans import MealPlan, check_plan
 from meal_prep.recipes import (
     DEFAULT_DATA_DIR,
     Catalog,
@@ -104,6 +106,33 @@ def _search(args: argparse.Namespace) -> int:
     return 0
 
 
+def _check_plan(args: argparse.Namespace) -> int:
+    plan_path: Path = args.plan
+    try:
+        plan = MealPlan.model_validate_json(plan_path.read_bytes())
+    except OSError as exc:
+        print(f"{plan_path}: cannot read: {exc.strerror or exc}", file=sys.stderr)
+        return 1
+    except ValidationError as exc:
+        print(f"{plan_path}: {exc.error_count()} error(s)", file=sys.stderr)
+        for err in exc.errors():
+            loc = ".".join(str(part) for part in err["loc"])
+            print(f"  - {loc}: {err['msg']}" if loc else f"  - {err['msg']}", file=sys.stderr)
+        return 1
+
+    catalog = _load_or_report(args.data_dir)
+    if catalog is None:
+        return 1
+    violations = check_plan(plan, {r.slug: r for r in catalog.recipes})
+    if violations:
+        print(f"{plan_path}: {len(violations)} violation(s)", file=sys.stderr)
+        for violation in violations:
+            print(f"  - [{violation.code}] {violation.message}", file=sys.stderr)
+        return 1
+    print(f"{plan_path}: OK — {plan.days} days, {len(plan.meals)} meals")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="meal-prep")
     groups = parser.add_subparsers(dest="group", required=True)
@@ -147,6 +176,19 @@ def build_parser() -> argparse.ArgumentParser:
     search.add_argument("--veg", action="store_true", help="only recipes with vegetables")
     search.add_argument("--limit", type=int, default=10, help="maximum results (default: 10)")
     search.set_defaults(handler=_search)
+
+    plans = groups.add_parser("plans", help="meal plans")
+    plan_commands = plans.add_subparsers(dest="command", required=True)
+
+    check = plan_commands.add_parser("check", help="check a plan JSON file against the guardrails")
+    check.add_argument("plan", type=Path, metavar="PLAN_JSON", help="plan JSON file")
+    check.add_argument(
+        "--data-dir",
+        type=Path,
+        default=DEFAULT_DATA_DIR,
+        help=f"directory with the recipe YAML files (default: {DEFAULT_DATA_DIR})",
+    )
+    check.set_defaults(handler=_check_plan)
 
     return parser
 

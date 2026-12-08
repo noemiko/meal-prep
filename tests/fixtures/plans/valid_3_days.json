@@ -1,0 +1,50 @@
+{
+  "days": 3,
+  "meals": [
+    {
+      "day": 1,
+      "slot": "breakfast",
+      "recipe_slug": "overnight-oats"
+    },
+    {
+      "day": 1,
+      "slot": "lunch",
+      "recipe_slug": "red-lentil-soup"
+    },
+    {
+      "day": 1,
+      "slot": "dinner",
+      "recipe_slug": "red-lentil-soup"
+    },
+    {
+      "day": 2,
+      "slot": "breakfast",
+      "recipe_slug": "overnight-oats"
+    },
+    {
+      "day": 2,
+      "slot": "lunch",
+      "recipe_slug": "red-lentil-soup"
+    },
+    {
+      "day": 2,
+      "slot": "dinner",
+      "recipe_slug": "red-lentil-soup"
+    },
+    {
+      "day": 3,
+      "slot": "breakfast",
+      "recipe_slug": "overnight-oats"
+    },
+    {
+      "day": 3,
+      "slot": "lunch",
+      "recipe_slug": "red-lentil-soup"
+    },
+    {
+      "day": 3,
+      "slot": "dinner",
+      "recipe_slug": "red-lentil-soup"
+    }
+  ]
+}

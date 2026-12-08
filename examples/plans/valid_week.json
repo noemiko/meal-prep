@@ -1,0 +1,119 @@
+{
+  "days": 7,
+  "meals": [
+    {
+      "day": 1,
+      "slot": "breakfast",
+      "recipe_slug": "overnight-oats"
+    },
+    {
+      "day": 1,
+      "slot": "lunch",
+      "recipe_slug": "greek-pasta-salad"
+    },
+    {
+      "day": 1,
+      "slot": "dinner",
+      "recipe_slug": "salmon-potatoes-green-beans"
+    },
+    {
+      "day": 2,
+      "slot": "breakfast",
+      "recipe_slug": "overnight-oats"
+    },
+    {
+      "day": 2,
+      "slot": "lunch",
+      "recipe_slug": "greek-pasta-salad"
+    },
+    {
+      "day": 2,
+      "slot": "dinner",
+      "recipe_slug": "salmon-potatoes-green-beans"
+    },
+    {
+      "day": 3,
+      "slot": "breakfast",
+      "recipe_slug": "overnight-oats"
+    },
+    {
+      "day": 3,
+      "slot": "lunch",
+      "recipe_slug": "greek-pasta-salad"
+    },
+    {
+      "day": 3,
+      "slot": "dinner",
+      "recipe_slug": "sheet-pan-chicken-vegetables"
+    },
+    {
+      "day": 4,
+      "slot": "breakfast",
+      "recipe_slug": "blueberry-baked-oats"
+    },
+    {
+      "day": 4,
+      "slot": "lunch",
+      "recipe_slug": "chickpea-spinach-curry"
+    },
+    {
+      "day": 4,
+      "slot": "dinner",
+      "recipe_slug": "lentil-mushroom-bolognese"
+    },
+    {
+      "day": 5,
+      "slot": "breakfast",
+      "recipe_slug": "spinach-feta-egg-muffins",
+      "frozen": true
+    },
+    {
+      "day": 5,
+      "slot": "lunch",
+      "recipe_slug": "red-lentil-soup",
+      "frozen": true
+    },
+    {
+      "day": 5,
+      "slot": "dinner",
+      "recipe_slug": "sheet-pan-chicken-vegetables",
+      "frozen": true
+    },
+    {
+      "day": 6,
+      "slot": "breakfast",
+      "recipe_slug": "blueberry-baked-oats",
+      "frozen": true
+    },
+    {
+      "day": 6,
+      "slot": "lunch",
+      "recipe_slug": "chickpea-spinach-curry",
+      "frozen": true
+    },
+    {
+      "day": 6,
+      "slot": "dinner",
+      "recipe_slug": "lentil-mushroom-bolognese",
+      "frozen": true
+    },
+    {
+      "day": 7,
+      "slot": "breakfast",
+      "recipe_slug": "spinach-feta-egg-muffins",
+      "frozen": true
+    },
+    {
+      "day": 7,
+      "slot": "lunch",
+      "recipe_slug": "red-lentil-soup",
+      "frozen": true
+    },
+    {
+      "day": 7,
+      "slot": "dinner",
+      "recipe_slug": "sheet-pan-chicken-vegetables",
+      "frozen": true
+    }
+  ]
+}
