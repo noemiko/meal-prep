@@ -13,6 +13,7 @@ from meal_prep.recipes import (
     DEFAULT_DATA_DIR,
     Catalog,
     CatalogError,
+    FastEmbedEmbedder,
     MealSlot,
     RecipeFile,
     load_catalog,
@@ -62,17 +63,18 @@ def _seed(args: argparse.Namespace) -> int:
         return 1
     try:
         with Session(make_engine()) as session, session.begin():
-            report = sync_catalog(session, catalog)
+            report = sync_catalog(session, catalog, FastEmbedEmbedder())
     except OperationalError as exc:
         return _database_error(exc)
     print(
         f"{data_dir}: synced — {report.inserted} inserted, {report.updated} updated, "
-        f"{report.deleted} deleted, {report.unchanged} unchanged"
+        f"{report.deleted} deleted, {report.unchanged} unchanged, {report.embedded} embedded"
     )
     return 0
 
 
 def _search(args: argparse.Namespace) -> int:
+    embedder = FastEmbedEmbedder() if args.query and args.query.strip() else None
     try:
         with Session(make_engine()) as session:
             hits = search_recipes(
@@ -83,6 +85,7 @@ def _search(args: argparse.Namespace) -> int:
                 freezable=args.freezable,
                 require_vegetables=args.veg,
                 limit=args.limit,
+                embedder=embedder,
             )
     except OperationalError as exc:
         return _database_error(exc)
@@ -91,8 +94,9 @@ def _search(args: argparse.Namespace) -> int:
         return 0
     for hit in hits:
         r = hit.recipe
+        score = "" if hit.score is None else f"[{hit.score:.3f}] "
         print(
-            f"{r.name} ({r.slug}) — {', '.join(r.meal_slots)}; "
+            f"{score}{r.name} ({r.slug}) — {', '.join(r.meal_slots)}; "
             f"active {r.active_minutes} min, total {r.total_minutes} min; "
             f"keeps {r.fridge_days} day(s), {'freezable' if r.freezable else 'not freezable'}; "
             f"{'with' if r.has_vegetables else 'no'} vegetables"
@@ -129,7 +133,7 @@ def build_parser() -> argparse.ArgumentParser:
     seed.set_defaults(handler=_seed)
 
     search = commands.add_parser("search", help="search recipes in the database")
-    search.add_argument("query", nargs="?", help="free-text query (not used for ranking yet)")
+    search.add_argument("query", nargs="?", help="free-text query; ranks by semantic similarity")
     search.add_argument("--slot", type=MealSlot, choices=list(MealSlot), help="meal slot")
     search.add_argument(
         "--min-fridge-days", type=int, help="keeps in the fridge at least this many days"

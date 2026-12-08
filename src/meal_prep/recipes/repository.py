@@ -3,7 +3,9 @@
 The database is a derived index of the catalog. :func:`sync_catalog` makes it
 equal to a loaded :class:`Catalog`; :func:`search_recipes` and :func:`get_recipe`
 return :class:`ResolvedRecipe` objects whose ``fridge_days`` and ``freezable``
-come from the ``keeping_rules`` table.
+come from the ``keeping_rules`` table. Recipes are embedded with an
+:class:`Embedder` on sync, and a free-text query ranks search results by cosine
+similarity.
 """
 
 import hashlib
@@ -19,6 +21,7 @@ from sqlalchemy.orm import Session
 
 from meal_prep.recipes.catalog import Catalog
 from meal_prep.recipes.db import ingredients, keeping_rules, recipe_ingredients, recipes
+from meal_prep.recipes.embeddings import EMBEDDING_DIMENSIONS, Embedder, recipe_embedding_text
 from meal_prep.recipes.models import MAX_ACTIVE_MINUTES, MealSlot, RecipeHit, ResolvedRecipe
 
 
@@ -30,6 +33,7 @@ class SyncReport:
     updated: int = 0
     deleted: int = 0
     unchanged: int = 0
+    embedded: int = 0
 
 
 def content_hash(recipe: ResolvedRecipe) -> str:
@@ -45,29 +49,54 @@ def content_hash(recipe: ResolvedRecipe) -> str:
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
-def sync_catalog(session: Session, catalog: Catalog) -> SyncReport:
+def sync_catalog(session: Session, catalog: Catalog, embedder: Embedder) -> SyncReport:
     """Make the database equal to ``catalog``; return recipe counts.
+
+    A recipe is (re)embedded when its content hash or the stored embedding model
+    differs from ``embedder.model_name`` (including rows never embedded), so a model
+    change never mixes vector spaces. All of them are embedded in one batch call.
 
     Everything runs in the caller's transaction (``with session.begin(): ...``),
     so a failure leaves the database untouched. Order keeps foreign keys valid:
     keeping rules, ingredients, recipes and their lines, then orphans are deleted
     — recipes first, then ingredients and keeping rules absent from the catalog.
     """
+    _check_dimensions(embedder)
     _upsert_keeping_rules(session, catalog)
     _upsert_ingredients(session, catalog)
 
-    stored: dict[str, str] = {
-        slug: digest
-        for slug, digest in session.execute(select(recipes.c.slug, recipes.c.content_hash))
+    stored: dict[str, tuple[str, str | None]] = {
+        row.slug: (row.content_hash, row.embedding_model)
+        for row in session.execute(
+            select(recipes.c.slug, recipes.c.content_hash, recipes.c.embedding_model)
+        )
     }
+    digests = {recipe.slug: content_hash(recipe) for recipe in catalog.recipes}
+    to_embed = [
+        recipe
+        for recipe in catalog.recipes
+        if stored.get(recipe.slug) != (digests[recipe.slug], embedder.model_name)
+    ]
+    vectors = embedder.embed([recipe_embedding_text(r) for r in to_embed]) if to_embed else []
+    embeddings = {
+        recipe.slug: {"embedding": vector, "embedding_model": embedder.model_name}
+        for recipe, vector in zip(to_embed, vectors, strict=True)
+    }
+
     inserted = updated = unchanged = 0
     for recipe in catalog.recipes:
-        digest = content_hash(recipe)
+        digest = digests[recipe.slug]
         previous = stored.get(recipe.slug)
-        if previous == digest:
+        if previous is not None and previous[0] == digest:
             unchanged += 1
+            if recipe.slug in embeddings:
+                session.execute(
+                    recipes.update()
+                    .where(recipes.c.slug == recipe.slug)
+                    .values(embeddings[recipe.slug])
+                )
             continue
-        row = _recipe_row(recipe, digest)
+        row = {**_recipe_row(recipe, digest), **embeddings[recipe.slug]}
         if previous is None:
             session.execute(insert(recipes).values(row))
             inserted += 1
@@ -92,7 +121,13 @@ def sync_catalog(session: Session, catalog: Catalog) -> SyncReport:
         )
     )
     session.flush()
-    return SyncReport(inserted=inserted, updated=updated, deleted=deleted, unchanged=unchanged)
+    return SyncReport(
+        inserted=inserted,
+        updated=updated,
+        deleted=deleted,
+        unchanged=unchanged,
+        embedded=len(to_embed),
+    )
 
 
 def search_recipes(
@@ -106,13 +141,22 @@ def search_recipes(
     require_vegetables: bool = False,
     exclude_slugs: Sequence[str] = (),
     limit: int = 10,
+    embedder: Embedder | None = None,
 ) -> list[RecipeHit]:
-    """Return recipes matching every given filter, ordered by name.
+    """Return recipes matching every given filter.
 
-    ``query`` is accepted for API stability and ignored until semantic search
-    exists; ``score`` is therefore always None.
+    With a non-empty ``query`` the query is embedded with ``embedder`` and results
+    are ordered by cosine distance, best first, with ``score = 1 - distance``.
+    Only recipes embedded with ``embedder.model_name`` take part: rows with no
+    embedding (or one from another model, i.e. not re-seeded yet) are excluded
+    rather than ranked against an incomparable vector. Without a query (None or
+    blank) results are ordered by name and ``score`` is None.
+
+    Raises ValueError when a query is given without an embedder.
     """
-    del query  # semantic ranking arrives with embeddings
+    if query is not None and query.strip() and embedder is None:
+        raise ValueError("a free-text query needs an embedder")
+
     stmt = _resolved_select().where(recipes.c.active_minutes <= max_active_minutes)
     if meal_slot is not None:
         stmt = stmt.where(recipes.c.meal_slots.contains([str(meal_slot)]))
@@ -124,16 +168,41 @@ def search_recipes(
         stmt = stmt.where(recipes.c.has_vegetables.is_(True))
     if exclude_slugs:
         stmt = stmt.where(recipes.c.slug.notin_(list(exclude_slugs)))
-    stmt = stmt.order_by(recipes.c.name, recipes.c.slug).limit(limit)
 
+    if query is None or not query.strip() or embedder is None:
+        stmt = stmt.order_by(recipes.c.name, recipes.c.slug).limit(limit)
+        rows = session.execute(stmt).all()
+        return [RecipeHit(recipe=recipe, score=None) for recipe in _resolve_rows(session, rows)]
+
+    _check_dimensions(embedder)
+    [query_vector] = embedder.embed([query])
+    distance = recipes.c.embedding.cosine_distance(query_vector).label("distance")
+    stmt = (
+        stmt.add_columns(distance)
+        .where(recipes.c.embedding.is_not(None))
+        .where(recipes.c.embedding_model == embedder.model_name)
+        .order_by(distance, recipes.c.name, recipes.c.slug)
+        .limit(limit)
+    )
     rows = session.execute(stmt).all()
-    return [RecipeHit(recipe=recipe, score=None) for recipe in _resolve_rows(session, rows)]
+    return [
+        RecipeHit(recipe=recipe, score=1.0 - float(row.distance))
+        for recipe, row in zip(_resolve_rows(session, rows), rows, strict=True)
+    ]
 
 
 def get_recipe(session: Session, slug: str) -> ResolvedRecipe | None:
     rows = session.execute(_resolved_select().where(recipes.c.slug == slug)).all()
     resolved = _resolve_rows(session, rows)
     return resolved[0] if resolved else None
+
+
+def _check_dimensions(embedder: Embedder) -> None:
+    if embedder.dimensions != EMBEDDING_DIMENSIONS:
+        raise ValueError(
+            f"embedder {embedder.model_name!r} produces {embedder.dimensions}-dimensional "
+            f"vectors; the recipes.embedding column holds {EMBEDDING_DIMENSIONS}"
+        )
 
 
 def _upsert_keeping_rules(session: Session, catalog: Catalog) -> None:
@@ -232,7 +301,10 @@ def _resolve_rows(session: Session, rows: Iterable[Row[Any]]) -> list[ResolvedRe
                 "note": line.note,
             }
         )
+    columns = _resolved_select().selected_columns.keys()
     return [
-        ResolvedRecipe.model_validate({**row._asdict(), "ingredients": lines[row.slug]})
+        ResolvedRecipe.model_validate(
+            {**{c: row._mapping[c] for c in columns}, "ingredients": lines[row.slug]}
+        )
         for row in rows
     ]

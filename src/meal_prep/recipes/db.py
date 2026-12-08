@@ -1,9 +1,10 @@
 """SQLAlchemy table definitions and engine/session helpers for the recipe index.
 
 The database is a derived, rebuildable index of the YAML catalog; the schema is
-created by Alembic (``migrations/``), whose first revision mirrors these tables.
+created by Alembic (``migrations/``), whose revisions mirror these tables.
 """
 
+from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
@@ -22,6 +23,7 @@ from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Session, sessionmaker
 
 from meal_prep.config import get_settings
+from meal_prep.recipes.embeddings import EMBEDDING_DIMENSIONS
 from meal_prep.recipes.models import MAX_ACTIVE_MINUTES
 
 metadata = MetaData()
@@ -60,6 +62,9 @@ recipes = Table(
     Column("tags", ARRAY(Text), nullable=False),
     Column("has_vegetables", Boolean, nullable=False),
     Column("content_hash", Text, nullable=False),
+    # Set together by sync_catalog; NULL until the recipe is embedded.
+    Column("embedding", Vector(EMBEDDING_DIMENSIONS), nullable=True),
+    Column("embedding_model", Text, nullable=True),
     CheckConstraint(
         f"active_minutes <= {MAX_ACTIVE_MINUTES}", name="ck_recipes_active_minutes_max"
     ),

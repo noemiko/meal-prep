@@ -1,12 +1,16 @@
+import math
 from pathlib import Path
 from typing import Any
 
 import pytest
-from sqlalchemy import func, insert, select
+from sqlalchemy import func, insert, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from meal_prep.recipes import (
+    Embedder,
+    FastEmbedEmbedder,
+    HashingEmbedder,
     MealSlot,
     SyncReport,
     get_recipe,
@@ -26,8 +30,8 @@ def _recipe(content: dict[str, Any], slug: str) -> dict[str, Any]:
     return recipe
 
 
-def _seed(session: Session, data_dir: Path) -> SyncReport:
-    return sync_catalog(session, load_catalog(data_dir))
+def _seed(session: Session, data_dir: Path, embedder: Embedder | None = None) -> SyncReport:
+    return sync_catalog(session, load_catalog(data_dir), embedder or HashingEmbedder())
 
 
 def _slugs(session: Session, **filters: Any) -> list[str]:
@@ -35,7 +39,7 @@ def _slugs(session: Session, **filters: Any) -> list[str]:
 
 
 def test_seed_inserts_fixture_catalog(db_session: Session, fixture_dir: Path) -> None:
-    assert _seed(db_session, fixture_dir) == SyncReport(inserted=3)
+    assert _seed(db_session, fixture_dir) == SyncReport(inserted=3, embedded=3)
 
 
 def test_seed_is_idempotent(db_session: Session, fixture_dir: Path) -> None:
@@ -45,7 +49,7 @@ def test_seed_is_idempotent(db_session: Session, fixture_dir: Path) -> None:
 
 def test_get_recipe_round_trips(db_session: Session, fixture_dir: Path) -> None:
     catalog = load_catalog(fixture_dir)
-    sync_catalog(db_session, catalog)
+    sync_catalog(db_session, catalog, HashingEmbedder())
     for recipe in catalog.recipes:
         assert get_recipe(db_session, recipe.slug) == recipe
     assert get_recipe(db_session, "no-such-recipe") is None
@@ -57,7 +61,7 @@ def test_seed_updates_changed_recipe(db_session: Session, data_dir: Path, edit: 
         "recipes.yaml",
         lambda c: _recipe(c, "red-lentil-soup").update(description="Now with extra cumin."),
     )
-    assert _seed(db_session, data_dir) == SyncReport(updated=1, unchanged=2)
+    assert _seed(db_session, data_dir) == SyncReport(updated=1, unchanged=2, embedded=1)
     soup = get_recipe(db_session, "red-lentil-soup")
     assert soup is not None and soup.description == "Now with extra cumin."
 
@@ -79,7 +83,7 @@ def test_seed_syncs_keeping_rule_and_vocabulary_changes(
             fridge_days=1
         ),
     )
-    assert _seed(db_session, data_dir) == SyncReport(updated=1, unchanged=2)
+    assert _seed(db_session, data_dir) == SyncReport(updated=1, unchanged=2, embedded=1)
     soup = get_recipe(db_session, "red-lentil-soup")
     assert soup is not None
     assert (soup.fridge_days, soup.has_vegetables) == (1, False)
@@ -160,10 +164,109 @@ def test_exclude_slugs(db_session: Session, fixture_dir: Path) -> None:
     ]
 
 
-def test_query_is_ignored_for_now(db_session: Session, fixture_dir: Path) -> None:
+def test_reembed_only_changed_recipes(db_session: Session, data_dir: Path, edit: Edit) -> None:
+    embedder = HashingEmbedder()
+    _seed(db_session, data_dir, embedder)
+    assert _seed(db_session, data_dir, embedder) == SyncReport(unchanged=3)
+    edit(
+        "recipes.yaml",
+        lambda c: _recipe(c, "overnight-oats").update(description="Oats with extra banana."),
+    )
+    assert _seed(db_session, data_dir, embedder) == SyncReport(updated=1, unchanged=2, embedded=1)
+    assert len(embedder.calls) == 2  # one batch per sync that had work; none when unchanged
+    assert len(embedder.calls[-1]) == 1 and "extra banana" in embedder.calls[-1][0]
+
+
+def test_model_change_reembeds_all(db_session: Session, fixture_dir: Path) -> None:
+    _seed(db_session, fixture_dir, HashingEmbedder("test/model-a"))
+    model_b = HashingEmbedder("test/model-b")
+    assert _seed(db_session, fixture_dir, model_b) == SyncReport(unchanged=3, embedded=3)
+    assert len(model_b.calls) == 1 and len(model_b.calls[0]) == 3
+    models = db_session.scalars(select(recipes.c.embedding_model).distinct()).all()
+    assert models == ["test/model-b"]
+
+
+def test_missing_embedding_is_backfilled(db_session: Session, fixture_dir: Path) -> None:
     _seed(db_session, fixture_dir)
-    hits = search_recipes(db_session, "warm soup", meal_slot=MealSlot.LUNCH)
-    assert [(h.recipe.slug, h.score) for h in hits] == [("red-lentil-soup", None)]
+    db_session.execute(
+        update(recipes)
+        .where(recipes.c.slug == "red-lentil-soup")
+        .values(embedding=None, embedding_model=None)
+    )
+    assert _seed(db_session, fixture_dir) == SyncReport(unchanged=3, embedded=1)
+
+
+def test_sync_rejects_embedder_with_wrong_dimensions(
+    db_session: Session, fixture_dir: Path
+) -> None:
+    with pytest.raises(ValueError, match="384"):
+        _seed(db_session, fixture_dir, HashingEmbedder(dimensions=8))
+
+
+def test_query_combined_with_filters(db_session: Session, fixture_dir: Path) -> None:
+    embedder = HashingEmbedder()
+    _seed(db_session, fixture_dir, embedder)
+    hits = search_recipes(
+        db_session, "banana oats", meal_slot=MealSlot.BREAKFAST, embedder=embedder
+    )
+    assert [h.recipe.slug for h in hits] == ["overnight-oats", "yogurt-honey-walnut-bowl"]
+    scores = [h.score if h.score is not None else math.nan for h in hits]
+    assert scores == sorted(scores, reverse=True)  # NaN (missing score) would break equality
+
+    hits = search_recipes(db_session, "banana oats", require_vegetables=True, embedder=embedder)
+    assert [h.recipe.slug for h in hits] == ["red-lentil-soup"]
+    assert search_recipes(db_session, "banana oats", embedder=embedder, limit=1)[0].recipe.slug == (
+        "overnight-oats"
+    )
+
+
+def test_query_skips_recipes_without_embedding(db_session: Session, fixture_dir: Path) -> None:
+    embedder = HashingEmbedder()
+    _seed(db_session, fixture_dir, embedder)
+    db_session.execute(
+        update(recipes)
+        .where(recipes.c.slug == "overnight-oats")
+        .values(embedding=None, embedding_model=None)
+    )
+    slugs = [h.recipe.slug for h in search_recipes(db_session, "oats", embedder=embedder)]
+    assert "overnight-oats" not in slugs and len(slugs) == 2
+    assert "overnight-oats" in _slugs(db_session)  # still found without a query
+
+
+def test_query_without_embedder_raises(db_session: Session, fixture_dir: Path) -> None:
+    _seed(db_session, fixture_dir)
+    with pytest.raises(ValueError, match="embedder"):
+        search_recipes(db_session, "warm soup")
+
+
+def test_blank_query_keeps_name_order(db_session: Session, fixture_dir: Path) -> None:
+    _seed(db_session, fixture_dir)
+    hits = search_recipes(db_session, "  ")
+    assert [(h.recipe.slug, h.score) for h in hits] == [
+        ("overnight-oats", None),
+        ("red-lentil-soup", None),
+        ("yogurt-honey-walnut-bowl", None),
+    ]
+
+
+@pytest.fixture(scope="module")
+def fastembed_embedder() -> FastEmbedEmbedder:
+    embedder = FastEmbedEmbedder()
+    try:
+        embedder.embed(["warm soup"])  # downloads the model on first use
+    except Exception as exc:  # network/cache failures surface as many exception types
+        pytest.skip(f"fastembed model {embedder.model_name!r} unavailable: {exc}")
+    return embedder
+
+
+def test_semantic_query_ranks_soup_first(
+    db_session: Session, fixture_dir: Path, fastembed_embedder: FastEmbedEmbedder
+) -> None:
+    _seed(db_session, fixture_dir, fastembed_embedder)
+    hits = search_recipes(db_session, "warm soup", embedder=fastembed_embedder)
+    assert hits[0].recipe.slug == "red-lentil-soup"
+    scores = [h.score if h.score is not None else math.nan for h in hits]
+    assert scores[0] > scores[-1]
 
 
 def test_db_rejects_active_over_30(db_session: Session, fixture_dir: Path) -> None:

@@ -1,10 +1,17 @@
-"""Recipe knowledge base: domain models, catalog loading, database sync and search."""
+"""Recipe knowledge base: domain models, catalog loading, embeddings, database sync and search."""
 
 from meal_prep.recipes.catalog import (
     DEFAULT_DATA_DIR,
     Catalog,
     CatalogError,
     load_catalog,
+)
+from meal_prep.recipes.embeddings import (
+    EMBEDDING_DIMENSIONS,
+    Embedder,
+    FastEmbedEmbedder,
+    HashingEmbedder,
+    recipe_embedding_text,
 )
 from meal_prep.recipes.models import (
     Ingredient,
@@ -28,8 +35,12 @@ from meal_prep.recipes.repository import (
 
 __all__ = [
     "DEFAULT_DATA_DIR",
+    "EMBEDDING_DIMENSIONS",
     "Catalog",
     "CatalogError",
+    "Embedder",
+    "FastEmbedEmbedder",
+    "HashingEmbedder",
     "Ingredient",
     "IngredientCategory",
     "KeepingRule",
@@ -44,6 +55,7 @@ __all__ = [
     "Unit",
     "get_recipe",
     "load_catalog",
+    "recipe_embedding_text",
     "search_recipes",
     "sync_catalog",
 ]

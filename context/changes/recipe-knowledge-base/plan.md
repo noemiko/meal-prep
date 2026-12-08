@@ -392,30 +392,30 @@ Greenfield — no existing data. The database is rebuildable from `data/recipes/
 
 #### Automated
 
-- [x] 2.1 Database starts: `docker compose up -d db`
-- [x] 2.2 Migration applies cleanly: `uv run alembic upgrade head`
-- [x] 2.3 Migration downgrades cleanly: `uv run alembic downgrade base && uv run alembic upgrade head`
-- [x] 2.4 Integration tests pass: `uv run pytest -m integration`
-- [x] 2.5 Unit tests, mypy and ruff still pass: `uv run pytest -m "not integration" && uv run mypy src && uv run ruff check`
+- [x] 2.1 Database starts: `docker compose up -d db` — 9ac1769
+- [x] 2.2 Migration applies cleanly: `uv run alembic upgrade head` — 9ac1769
+- [x] 2.3 Migration downgrades cleanly: `uv run alembic downgrade base && uv run alembic upgrade head` — 9ac1769
+- [x] 2.4 Integration tests pass: `uv run pytest -m integration` — 9ac1769
+- [x] 2.5 Unit tests, mypy and ruff still pass: `uv run pytest -m "not integration" && uv run mypy src && uv run ruff check` — 9ac1769
 
 #### Manual
 
-- [x] 2.6 `uv run meal-prep recipes seed --data-dir tests/fixtures/recipes` run twice: second run reports 0 inserted / 0 updated
-- [x] 2.7 `uv run meal-prep recipes search --slot breakfast --min-fridge-days 2` returns only the overnight oats fixture
+- [x] 2.6 `uv run meal-prep recipes seed --data-dir tests/fixtures/recipes` run twice: second run reports 0 inserted / 0 updated — 9ac1769
+- [x] 2.7 `uv run meal-prep recipes search --slot breakfast --min-fridge-days 2` returns only the overnight oats fixture — 9ac1769
 
 ### Phase 3: Embeddings and semantic search
 
 #### Automated
 
-- [ ] 3.1 Migration applies cleanly: `uv run alembic upgrade head`
-- [ ] 3.2 Unit tests pass: `uv run pytest -m "not integration"`
-- [ ] 3.3 Integration tests pass (including real-model test): `uv run pytest -m integration`
-- [ ] 3.4 Type checking and lint pass: `uv run mypy src && uv run ruff check`
+- [x] 3.1 Migration applies cleanly: `uv run alembic upgrade head`
+- [x] 3.2 Unit tests pass: `uv run pytest -m "not integration"`
+- [x] 3.3 Integration tests pass (including real-model test): `uv run pytest -m integration`
+- [x] 3.4 Type checking and lint pass: `uv run mypy src && uv run ruff check`
 
 #### Manual
 
-- [ ] 3.5 `uv run meal-prep recipes search "something sweet for breakfast"` on fixtures returns sensible ranking with scores
-- [ ] 3.6 Re-running seed after editing one fixture description reports exactly 1 embedded
+- [x] 3.5 `uv run meal-prep recipes search "something sweet for breakfast"` on fixtures returns sensible ranking with scores
+- [x] 3.6 Re-running seed after editing one fixture description reports exactly 1 embedded
 
 ### Phase 4: Seed corpus of ~30 reviewed recipes
 

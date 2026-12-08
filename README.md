@@ -44,11 +44,19 @@ uv run meal-prep recipes seed              # sync data/recipes/ into the databas
 uv run meal-prep recipes seed --data-dir tests/fixtures/recipes   # sync another directory
 uv run meal-prep recipes search --slot breakfast --min-fridge-days 2
 uv run meal-prep recipes search --slot lunch --veg --freezable --limit 5
+uv run meal-prep recipes search "warm soup" --slot lunch   # semantic ranking, combined with filters
 ```
 
-`seed` inserts, updates and deletes recipes so the database matches the files, and prints the counts.
+`seed` inserts, updates and deletes recipes so the database matches the files, embeds each recipe for semantic
+search and prints the counts. Only recipes whose content or `EMBEDDING_MODEL` changed are (re)embedded.
 `search` filters by meal slot, days a meal keeps in the fridge, freezability (`--freezable` / `--no-freezable`)
-and vegetables, ordered by name; the free-text `QUERY` argument is accepted but not used for ranking yet.
+and vegetables. Without a `QUERY` results are ordered by name; with one they are ranked by semantic similarity
+(cosine, shown as a score in brackets) and recipes not yet embedded with the configured model are left out —
+re-run `seed` after changing `EMBEDDING_MODEL`.
+
+Embeddings are computed locally with [fastembed](https://github.com/qdrant/fastembed) (default
+`BAAI/bge-small-en-v1.5`, 384 dimensions; other models must also produce 384-dimensional vectors).
+The first `seed` or query search downloads the model (~100 MB) into fastembed's local cache; later runs reuse it.
 Rebuild from scratch: `uv run alembic downgrade base && uv run alembic upgrade head && uv run meal-prep recipes seed`.
 
 ## Development
