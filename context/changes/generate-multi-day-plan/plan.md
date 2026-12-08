@@ -323,14 +323,14 @@ No data migration. The `checks` job switches from `pytest` to `pytest -m "not ll
 
 #### Automated
 
-- [x] 3.1 UI smoke tests pass: `uv run pytest tests/ui`
-- [x] 3.2 Full non-LLM suite passes: `uv run pytest -m "not llm" && uv run mypy src && uv run ruff check && uv run ruff format --check`
-- [x] 3.3 Core stays UI-agnostic: `! grep -rn "streamlit" src/meal_prep/agent src/meal_prep/plans src/meal_prep/recipes`
-- [x] 3.4 `checks` job is green on the PR: `gh pr checks` reports `checks` pass
+- [x] 3.1 UI smoke tests pass: `uv run pytest tests/ui` — 0050adb
+- [x] 3.2 Full non-LLM suite passes: `uv run pytest -m "not llm" && uv run mypy src && uv run ruff check && uv run ruff format --check` — 0050adb
+- [x] 3.3 Core stays UI-agnostic: `! grep -rn "streamlit" src/meal_prep/agent src/meal_prep/plans src/meal_prep/recipes` — 0050adb
+- [x] 3.4 `checks` job is green on the PR: `gh pr checks` reports `checks` pass — 0050adb
 
 #### Manual
 
-- [x] 3.5 In the browser: Generate for N = 7 shows the status steps live and a plan within ~30 s
+- [x] 3.5 In the browser: Generate for N = 7 shows the status steps live and a plan within ~30 s — 0050adb
 - [x] 3.6 Plan grid and summary are readable; frozen portions are clearly marked
-- [x] 3.7 With `MEALPILOT_FAKE_LLM=1` and a failing script, the error and Try again work
-- [x] 3.8 N = 1 and N = 3 produce sensible plans
+- [x] 3.7 With `MEALPILOT_FAKE_LLM=1` and a failing script, the error and Try again work — 0050adb
+- [x] 3.8 N = 1 and N = 3 produce sensible plans — 0050adb
