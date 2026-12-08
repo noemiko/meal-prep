@@ -1,0 +1,16 @@
+# Test fixture ingredient vocabulary.
+ingredients:
+  - {slug: rolled-oats, name: rolled oats, category: grain, base_unit: g}
+  - {slug: milk, name: milk, category: dairy, base_unit: ml}
+  - {slug: chia-seeds, name: chia seeds, category: nut_seed, base_unit: g}
+  - {slug: banana, name: banana, category: fruit, base_unit: g, grams_per_piece: 120}
+  - {slug: red-lentils, name: red lentils, category: legume, base_unit: g}
+  - {slug: onion, name: onion, category: vegetable, base_unit: g, grams_per_piece: 150}
+  - {slug: carrot, name: carrot, category: vegetable, base_unit: g, grams_per_piece: 80}
+  - {slug: vegetable-stock, name: vegetable stock, category: condiment, base_unit: ml}
+  - {slug: olive-oil, name: olive oil, category: oil_fat, base_unit: ml, pantry_staple: true}
+  - {slug: ground-cumin, name: ground cumin, category: spice_herb, base_unit: tsp, pantry_staple: true}
+  - {slug: salt, name: salt, category: spice_herb, base_unit: tsp, pantry_staple: true}
+  - {slug: greek-yogurt, name: Greek yogurt, category: dairy, base_unit: g}
+  - {slug: honey, name: honey, category: condiment, base_unit: tsp}
+  - {slug: walnuts, name: walnuts, category: nut_seed, base_unit: g}

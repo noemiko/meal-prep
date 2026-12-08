@@ -377,16 +377,16 @@ Greenfield — no existing data. The database is rebuildable from `data/recipes/
 
 #### Automated
 
-- [ ] 1.1 Unit tests pass: `uv run pytest -m "not integration"`
-- [ ] 1.2 Type checking passes: `uv run mypy src`
-- [ ] 1.3 Linting passes: `uv run ruff check`
-- [ ] 1.4 Fixture catalog validates: `uv run meal-prep recipes validate --data-dir tests/fixtures/recipes`
-- [ ] 1.5 JSON Schema exports: `uv run meal-prep recipes schema` prints valid JSON
+- [x] 1.1 Unit tests pass: `uv run pytest -m "not integration"`
+- [x] 1.2 Type checking passes: `uv run mypy src`
+- [x] 1.3 Linting passes: `uv run ruff check`
+- [x] 1.4 Fixture catalog validates: `uv run meal-prep recipes validate --data-dir tests/fixtures/recipes`
+- [x] 1.5 JSON Schema exports: `uv run meal-prep recipes schema` prints valid JSON
 
 #### Manual
 
-- [ ] 1.6 Keeping rule table values in `data/recipes/keeping_rules.yaml` reviewed and accepted (or adjusted) by the user
-- [ ] 1.7 A deliberately broken recipe (active 45 min, unknown ingredient) produces readable, complete error output
+- [x] 1.6 Keeping rule table values in `data/recipes/keeping_rules.yaml` reviewed and accepted (or adjusted) by the user
+- [x] 1.7 A deliberately broken recipe (active 45 min, unknown ingredient) produces readable, complete error output
 
 ### Phase 2: Postgres storage and structured search
 

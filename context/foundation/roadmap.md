@@ -40,7 +40,7 @@ I have little time for cooking and struggle every week to decide what to cook, f
 
 | ID   | Change ID                   | Outcome (user can …)                                                        | Prerequisites | PRD refs                                    | Status   |
 | ---- | --------------------------- | --------------------------------------------------------------------------- | ------------- | ------------------------------------------- | -------- |
-| F-01 | recipe-knowledge-base       | (foundation) a searchable set of simple recipes with cooking time and keeping time is available to plan generation | —             | Business Logic, Success Criteria/Guardrails | planning |
+| F-01 | recipe-knowledge-base       | (foundation) a searchable set of simple recipes with cooking time and keeping time is available to plan generation | —             | Business Logic, Success Criteria/Guardrails | in-progress |
 | F-02 | ci-plan-quality-checks      | (foundation) every change runs automated tests and plan-quality checks before merge | —             | Success Criteria/Guardrails                 | ready    |
 | S-01 | generate-multi-day-plan     | enter N days and see a plan where meals cover several days                  | F-01, F-02    | US-01, FR-002, FR-003, NFR #1               | proposed |
 | S-02 | summed-shopping-list        | see one shopping list with each ingredient once and quantities summed        | S-01          | US-01, FR-005, NFR #2                       | proposed |
@@ -87,7 +87,7 @@ Foundations below assume these are present and do NOT re-scaffold them.
   - Recipe source — curated public dataset, LLM-generated, or a mix; and its licensing for a public demo. — Owner: user. Block: no.
   - Source of "how long a cooked meal keeps" and "can it be frozen" — dataset field, curated rule table, or model judgement checked by rules. — Owner: user. Block: no.
 - **Risk:** Sequenced first because S-01's guardrails are only checkable against trustworthy recipe facts; risk is over-building the corpus — only enough recipes to cover 3 meals × 7 days with variety are needed for this milestone.
-- **Status:** planning
+- **Status:** in-progress
 
 ### F-02: CI with plan-quality checks
 

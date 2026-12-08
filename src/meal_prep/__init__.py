@@ -1,2 +1,1 @@
-def main() -> None:
-    print("Hello from meal-prep!")
+"""Meal prep planning toolkit."""

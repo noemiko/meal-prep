@@ -1,0 +1,61 @@
+# Recipe corpus. Starter set mirroring the test fixtures; the reviewed ~30-recipe corpus arrives later.
+recipes:
+  # Long passive time: active 5, total 480 is valid.
+  # Uses an ingredient in `piece` units with grams_per_piece (banana).
+  - slug: overnight-oats
+    name: Overnight oats with banana
+    description: Oats soaked overnight in milk with chia seeds and sliced banana.
+    meal_slots: [breakfast]
+    category: overnight_breakfast
+    servings: 1
+    active_minutes: 5
+    total_minutes: 480
+    ingredients:
+      - {ingredient: rolled-oats, quantity: 50, unit: g}
+      - {ingredient: milk, quantity: 150, unit: ml}
+      - {ingredient: chia-seeds, quantity: 10, unit: g}
+      - {ingredient: banana, quantity: 1, unit: piece, note: sliced}
+    steps:
+      - Mix oats, chia seeds and milk in a jar.
+      - Top with sliced banana, close and refrigerate overnight.
+    tags: [make-ahead, no-cook]
+
+  # Vegetables present.
+  - slug: red-lentil-soup
+    name: Red lentil soup
+    description: A thick, warming soup of red lentils, onion and carrot with cumin.
+    meal_slots: [lunch, dinner]
+    category: soup_stew
+    servings: 4
+    active_minutes: 15
+    total_minutes: 35
+    ingredients:
+      - {ingredient: olive-oil, quantity: 15, unit: ml}
+      - {ingredient: onion, quantity: 1, unit: piece, note: diced}
+      - {ingredient: carrot, quantity: 160, unit: g, note: diced}
+      - {ingredient: ground-cumin, quantity: 1, unit: tsp}
+      - {ingredient: red-lentils, quantity: 250, unit: g, note: rinsed}
+      - {ingredient: vegetable-stock, quantity: 1000, unit: ml}
+      - {ingredient: salt, quantity: 1, unit: tsp}
+    steps:
+      - Soften onion and carrot in olive oil for 5 minutes.
+      - Stir in cumin, then add lentils and stock.
+      - Simmer for 20 minutes until the lentils fall apart; season with salt and blend if liked.
+    tags: [batch-friendly, vegan]
+
+  # No vegetable ingredient: has_vegetables must be false.
+  - slug: yogurt-honey-walnut-bowl
+    name: Yogurt bowl with honey and walnuts
+    description: Greek yogurt topped with honey and chopped walnuts.
+    meal_slots: [breakfast]
+    category: no_cook_assembly
+    servings: 1
+    active_minutes: 3
+    total_minutes: 3
+    ingredients:
+      - {ingredient: greek-yogurt, quantity: 200, unit: g}
+      - {ingredient: honey, quantity: 2, unit: tsp}
+      - {ingredient: walnuts, quantity: 20, unit: g, note: chopped}
+    steps:
+      - Spoon yogurt into a bowl, drizzle with honey and scatter walnuts on top.
+    tags: [no-cook]

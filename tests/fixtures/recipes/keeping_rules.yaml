@@ -1,0 +1,13 @@
+# Test fixture copy of the keeping rule table.
+keeping_rules:
+  - {category: poultry_dish, fridge_days: 3, freezable: true}
+  - {category: meat_dish, fridge_days: 3, freezable: true}
+  - {category: fish_dish, fridge_days: 2, freezable: false}
+  - {category: vegetarian_cooked, fridge_days: 4, freezable: true}
+  - {category: soup_stew, fridge_days: 4, freezable: true}
+  - {category: grain_salad, fridge_days: 3, freezable: false}
+  - {category: leafy_salad, fridge_days: 0, freezable: false}
+  - {category: egg_dish, fridge_days: 3, freezable: true}
+  - {category: overnight_breakfast, fridge_days: 3, freezable: false}
+  - {category: baked_breakfast, fridge_days: 4, freezable: true}
+  - {category: no_cook_assembly, fridge_days: 0, freezable: false}
