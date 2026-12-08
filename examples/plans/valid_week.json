@@ -77,7 +77,7 @@
       "day": 5,
       "slot": "dinner",
       "recipe_slug": "sheet-pan-chicken-vegetables",
-      "frozen": true
+      "frozen": false
     },
     {
       "day": 6,
