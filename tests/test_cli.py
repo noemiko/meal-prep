@@ -26,3 +26,10 @@ def test_validate_reports_errors_and_exits_1(
 def test_validate_fixture_dir_succeeds(capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["recipes", "validate", "--data-dir", str(FIXTURE_DIR)]) == 0
     assert "3 recipes" in capsys.readouterr().out
+
+
+def test_seed_reports_catalog_errors_before_touching_db(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert main(["recipes", "seed", "--data-dir", str(tmp_path)]) == 1
+    assert "recipes.yaml" in capsys.readouterr().err

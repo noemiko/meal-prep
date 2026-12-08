@@ -377,31 +377,31 @@ Greenfield — no existing data. The database is rebuildable from `data/recipes/
 
 #### Automated
 
-- [x] 1.1 Unit tests pass: `uv run pytest -m "not integration"`
-- [x] 1.2 Type checking passes: `uv run mypy src`
-- [x] 1.3 Linting passes: `uv run ruff check`
-- [x] 1.4 Fixture catalog validates: `uv run meal-prep recipes validate --data-dir tests/fixtures/recipes`
-- [x] 1.5 JSON Schema exports: `uv run meal-prep recipes schema` prints valid JSON
+- [x] 1.1 Unit tests pass: `uv run pytest -m "not integration"` — a556ece
+- [x] 1.2 Type checking passes: `uv run mypy src` — a556ece
+- [x] 1.3 Linting passes: `uv run ruff check` — a556ece
+- [x] 1.4 Fixture catalog validates: `uv run meal-prep recipes validate --data-dir tests/fixtures/recipes` — a556ece
+- [x] 1.5 JSON Schema exports: `uv run meal-prep recipes schema` prints valid JSON — a556ece
 
 #### Manual
 
-- [x] 1.6 Keeping rule table values in `data/recipes/keeping_rules.yaml` reviewed and accepted (or adjusted) by the user
-- [x] 1.7 A deliberately broken recipe (active 45 min, unknown ingredient) produces readable, complete error output
+- [x] 1.6 Keeping rule table values in `data/recipes/keeping_rules.yaml` reviewed and accepted (or adjusted) by the user — a556ece
+- [x] 1.7 A deliberately broken recipe (active 45 min, unknown ingredient) produces readable, complete error output — a556ece
 
 ### Phase 2: Postgres storage and structured search
 
 #### Automated
 
-- [ ] 2.1 Database starts: `docker compose up -d db`
-- [ ] 2.2 Migration applies cleanly: `uv run alembic upgrade head`
-- [ ] 2.3 Migration downgrades cleanly: `uv run alembic downgrade base && uv run alembic upgrade head`
-- [ ] 2.4 Integration tests pass: `uv run pytest -m integration`
-- [ ] 2.5 Unit tests, mypy and ruff still pass: `uv run pytest -m "not integration" && uv run mypy src && uv run ruff check`
+- [x] 2.1 Database starts: `docker compose up -d db`
+- [x] 2.2 Migration applies cleanly: `uv run alembic upgrade head`
+- [x] 2.3 Migration downgrades cleanly: `uv run alembic downgrade base && uv run alembic upgrade head`
+- [x] 2.4 Integration tests pass: `uv run pytest -m integration`
+- [x] 2.5 Unit tests, mypy and ruff still pass: `uv run pytest -m "not integration" && uv run mypy src && uv run ruff check`
 
 #### Manual
 
-- [ ] 2.6 `uv run meal-prep recipes seed --data-dir tests/fixtures/recipes` run twice: second run reports 0 inserted / 0 updated
-- [ ] 2.7 `uv run meal-prep recipes search --slot breakfast --min-fridge-days 2` returns only the overnight oats fixture
+- [x] 2.6 `uv run meal-prep recipes seed --data-dir tests/fixtures/recipes` run twice: second run reports 0 inserted / 0 updated
+- [x] 2.7 `uv run meal-prep recipes search --slot breakfast --min-fridge-days 2` returns only the overnight oats fixture
 
 ### Phase 3: Embeddings and semantic search
 

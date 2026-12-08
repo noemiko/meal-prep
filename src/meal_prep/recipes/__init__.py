@@ -1,4 +1,4 @@
-"""Recipe knowledge base: domain models, vocabulary, keeping rules and catalog loading."""
+"""Recipe knowledge base: domain models, catalog loading, database sync and search."""
 
 from meal_prep.recipes.catalog import (
     DEFAULT_DATA_DIR,
@@ -14,9 +14,16 @@ from meal_prep.recipes.models import (
     Recipe,
     RecipeCategory,
     RecipeFile,
+    RecipeHit,
     RecipeIngredient,
     ResolvedRecipe,
     Unit,
+)
+from meal_prep.recipes.repository import (
+    SyncReport,
+    get_recipe,
+    search_recipes,
+    sync_catalog,
 )
 
 __all__ = [
@@ -30,8 +37,13 @@ __all__ = [
     "Recipe",
     "RecipeCategory",
     "RecipeFile",
+    "RecipeHit",
     "RecipeIngredient",
     "ResolvedRecipe",
+    "SyncReport",
     "Unit",
+    "get_recipe",
     "load_catalog",
+    "search_recipes",
+    "sync_catalog",
 ]

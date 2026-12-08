@@ -10,3 +10,6 @@ wheels/
 .venv
 # top secret claude skills
 .claude
+
+# Local environment (copy from .env.example)
+.env

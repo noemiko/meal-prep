@@ -142,3 +142,10 @@ class RecipeFile(_Model):
     """Root shape of ``recipes.yaml``; its JSON Schema is exported for drafting."""
 
     recipes: list[Recipe]
+
+
+class RecipeHit(_Model):
+    """One search result; ``score`` is the semantic similarity (None without a query)."""
+
+    recipe: ResolvedRecipe
+    score: float | None = None

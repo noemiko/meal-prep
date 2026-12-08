@@ -6,17 +6,42 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from meal_prep.recipes import DEFAULT_DATA_DIR, CatalogError, RecipeFile, load_catalog
+from sqlalchemy.exc import OperationalError
+from sqlalchemy.orm import Session
+
+from meal_prep.recipes import (
+    DEFAULT_DATA_DIR,
+    Catalog,
+    CatalogError,
+    MealSlot,
+    RecipeFile,
+    load_catalog,
+    search_recipes,
+    sync_catalog,
+)
+from meal_prep.recipes.db import make_engine
 
 
-def _validate(args: argparse.Namespace) -> int:
-    data_dir: Path = args.data_dir
+def _load_or_report(data_dir: Path) -> Catalog | None:
     try:
-        catalog = load_catalog(data_dir)
+        return load_catalog(data_dir)
     except CatalogError as exc:
         print(f"{data_dir}: {len(exc.errors)} error(s)", file=sys.stderr)
         for error in exc.errors:
             print(f"  - {error}", file=sys.stderr)
+        return None
+
+
+def _database_error(exc: OperationalError) -> int:
+    print(f"database error: {exc.orig or exc}", file=sys.stderr)
+    print("is the database running? try: docker compose up -d db", file=sys.stderr)
+    return 1
+
+
+def _validate(args: argparse.Namespace) -> int:
+    data_dir: Path = args.data_dir
+    catalog = _load_or_report(data_dir)
+    if catalog is None:
         return 1
     print(
         f"{data_dir}: OK — {len(catalog.recipes)} recipes, "
@@ -27,6 +52,51 @@ def _validate(args: argparse.Namespace) -> int:
 
 def _schema(args: argparse.Namespace) -> int:
     print(json.dumps(RecipeFile.model_json_schema(), indent=2))
+    return 0
+
+
+def _seed(args: argparse.Namespace) -> int:
+    data_dir: Path = args.data_dir
+    catalog = _load_or_report(data_dir)
+    if catalog is None:
+        return 1
+    try:
+        with Session(make_engine()) as session, session.begin():
+            report = sync_catalog(session, catalog)
+    except OperationalError as exc:
+        return _database_error(exc)
+    print(
+        f"{data_dir}: synced — {report.inserted} inserted, {report.updated} updated, "
+        f"{report.deleted} deleted, {report.unchanged} unchanged"
+    )
+    return 0
+
+
+def _search(args: argparse.Namespace) -> int:
+    try:
+        with Session(make_engine()) as session:
+            hits = search_recipes(
+                session,
+                args.query,
+                meal_slot=args.slot,
+                min_fridge_days=args.min_fridge_days,
+                freezable=args.freezable,
+                require_vegetables=args.veg,
+                limit=args.limit,
+            )
+    except OperationalError as exc:
+        return _database_error(exc)
+    if not hits:
+        print("no matching recipes")
+        return 0
+    for hit in hits:
+        r = hit.recipe
+        print(
+            f"{r.name} ({r.slug}) — {', '.join(r.meal_slots)}; "
+            f"active {r.active_minutes} min, total {r.total_minutes} min; "
+            f"keeps {r.fridge_days} day(s), {'freezable' if r.freezable else 'not freezable'}; "
+            f"{'with' if r.has_vegetables else 'no'} vegetables"
+        )
     return 0
 
 
@@ -48,6 +118,31 @@ def build_parser() -> argparse.ArgumentParser:
 
     schema = commands.add_parser("schema", help="print the JSON Schema of recipes.yaml")
     schema.set_defaults(handler=_schema)
+
+    seed = commands.add_parser("seed", help="sync the recipe YAML files into the database")
+    seed.add_argument(
+        "--data-dir",
+        type=Path,
+        default=DEFAULT_DATA_DIR,
+        help=f"directory with the recipe YAML files (default: {DEFAULT_DATA_DIR})",
+    )
+    seed.set_defaults(handler=_seed)
+
+    search = commands.add_parser("search", help="search recipes in the database")
+    search.add_argument("query", nargs="?", help="free-text query (not used for ranking yet)")
+    search.add_argument("--slot", type=MealSlot, choices=list(MealSlot), help="meal slot")
+    search.add_argument(
+        "--min-fridge-days", type=int, help="keeps in the fridge at least this many days"
+    )
+    search.add_argument(
+        "--freezable",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="only freezable (--freezable) or non-freezable (--no-freezable) recipes",
+    )
+    search.add_argument("--veg", action="store_true", help="only recipes with vegetables")
+    search.add_argument("--limit", type=int, default=10, help="maximum results (default: 10)")
+    search.set_defaults(handler=_search)
 
     return parser
 
