@@ -42,7 +42,7 @@ I have little time for cooking and struggle every week to decide what to cook, f
 | ---- | --------------------------- | --------------------------------------------------------------------------- | ------------- | ------------------------------------------- | -------- |
 | F-01 | recipe-knowledge-base       | (foundation) a searchable set of simple recipes with cooking time and keeping time is available to plan generation | —             | Business Logic, Success Criteria/Guardrails | done |
 | F-02 | ci-plan-quality-checks      | (foundation) every change runs automated tests and plan-quality checks before merge | —             | Success Criteria/Guardrails                 | done |
-| S-01 | generate-multi-day-plan     | enter N days and see a plan where meals cover several days                  | F-01, F-02    | US-01, FR-002, FR-003, NFR #1               | proposed |
+| S-01 | generate-multi-day-plan     | enter N days and see a plan where meals cover several days                  | F-01, F-02    | US-01, FR-002, FR-003, NFR #1               | done |
 | S-02 | summed-shopping-list        | see one shopping list with each ingredient once and quantities summed        | S-01          | US-01, FR-005, NFR #2                       | proposed |
 | S-03 | batch-cooking-session       | see one batch cooking session that prepares all meals in the plan           | S-01          | US-01, FR-006                               | proposed |
 | S-04 | swap-single-meal            | replace one meal and see the shopping list and cooking steps update         | S-02, S-03    | US-01, FR-004                               | proposed |
@@ -115,7 +115,7 @@ Foundations below assume these are present and do NOT re-scaffold them.
 - **Unknowns:**
   - Which AI model provider to use (cost, speed toward the ~30 s target) — Owner: user. Block: no.
 - **Risk:** North star placed first; risk is the generation exceeding ~30 s or breaking the freshness rule — F-02 checks catch rule breaks, progress feedback covers the wait.
-- **Status:** proposed
+- **Status:** done
 
 ### S-02: Summed shopping list
 
@@ -232,3 +232,4 @@ Foundations below assume these are present and do NOT re-scaffold them.
 
 - **F-01: (foundation) a searchable set of simple recipes, each with cooking time and how long the cooked meal keeps, is available for plan generation to draw from.** — Archived 2026-12-08 → `context/archive/2026-12-08-recipe-knowledge-base/`. Lesson: —.
 - **F-02: (foundation) every change runs automated tests and a minimal set of plan-quality checks (recipe time ≤ 30 min, vegetables present, meals not covering more days than they keep) before it can merge.** — Archived 2026-12-08 → `context/archive/2026-12-08-ci-plan-quality-checks/`. Lesson: —.
+- **S-01: user can enter the number of days N (1–7), click generate, and see a plan covering breakfast, lunch and dinner where each cooked meal covers several days — only as many as it stays fresh, marked for freezing when needed.** — Archived 2026-12-08 → `context/archive/2026-12-08-generate-multi-day-plan/`. Lesson: —.

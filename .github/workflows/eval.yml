@@ -1,0 +1,52 @@
+name: Plan eval
+
+# Real Claude generations (costs money): run by hand from the Actions tab only.
+# Not a required check. Needs the repository secret ANTHROPIC_API_KEY.
+on:
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: "Generations per plan length"
+        required: true
+        default: "3"
+      days:
+        description: "Plan lengths: N, A-B or a comma list"
+        required: true
+        default: "1-7"
+
+permissions:
+  contents: read
+
+jobs:
+  eval:
+    name: eval
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Install Python (from .python-version)
+        run: uv python install
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Run eval
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          EVAL_RUNS: ${{ inputs.runs }}
+          EVAL_DAYS: ${{ inputs.days }}
+        run: uv run meal-prep plans eval --runs "$EVAL_RUNS" --days "$EVAL_DAYS" --json eval.json
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: plan-eval
+          path: eval.json
+          if-no-files-found: warn

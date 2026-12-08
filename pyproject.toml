@@ -9,14 +9,17 @@ authors = [
 requires-python = ">=3.13"
 dependencies = [
     "alembic>=1.20.1",
+    "anthropic>=2.18.0",
     "fastapi>=0.165.2",
     "fastembed>=0.9.1",
+    "langgraph>=1.2.25",
     "pgvector>=0.5.1",
     "psycopg[binary]>=3.3.10",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.4",
     "pyyaml>=6.0.4",
     "sqlalchemy>=2.1.10",
+    "streamlit>=1.68.0",
     "uvicorn>=0.56.0",
 ]
 
@@ -39,6 +42,7 @@ dev = [
 testpaths = ["tests"]
 markers = [
     "integration: tests that need external services (e.g. the compose Postgres)",
+    "llm: tests that call the real Claude API (cost money; excluded from CI's checks job)",
 ]
 
 [tool.mypy]
