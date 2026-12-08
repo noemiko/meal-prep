@@ -41,7 +41,7 @@ I have little time for cooking and struggle every week to decide what to cook, f
 | ID   | Change ID                   | Outcome (user can …)                                                        | Prerequisites | PRD refs                                    | Status   |
 | ---- | --------------------------- | --------------------------------------------------------------------------- | ------------- | ------------------------------------------- | -------- |
 | F-01 | recipe-knowledge-base       | (foundation) a searchable set of simple recipes with cooking time and keeping time is available to plan generation | —             | Business Logic, Success Criteria/Guardrails | done |
-| F-02 | ci-plan-quality-checks      | (foundation) every change runs automated tests and plan-quality checks before merge | —             | Success Criteria/Guardrails                 | in-progress |
+| F-02 | ci-plan-quality-checks      | (foundation) every change runs automated tests and plan-quality checks before merge | —             | Success Criteria/Guardrails                 | done |
 | S-01 | generate-multi-day-plan     | enter N days and see a plan where meals cover several days                  | F-01, F-02    | US-01, FR-002, FR-003, NFR #1               | proposed |
 | S-02 | summed-shopping-list        | see one shopping list with each ingredient once and quantities summed        | S-01          | US-01, FR-005, NFR #2                       | proposed |
 | S-03 | batch-cooking-session       | see one batch cooking session that prepares all meals in the plan           | S-01          | US-01, FR-006                               | proposed |
@@ -100,7 +100,7 @@ Foundations below assume these are present and do NOT re-scaffold them.
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** Sequenced before S-01 because AI output can regress silently; risk is building a large eval suite up front — start with the three guardrail checks and grow per slice.
-- **Status:** in-progress
+- **Status:** done
 
 ## Slices
 
@@ -231,3 +231,4 @@ Foundations below assume these are present and do NOT re-scaffold them.
 ## Done
 
 - **F-01: (foundation) a searchable set of simple recipes, each with cooking time and how long the cooked meal keeps, is available for plan generation to draw from.** — Archived 2026-12-08 → `context/archive/2026-12-08-recipe-knowledge-base/`. Lesson: —.
+- **F-02: (foundation) every change runs automated tests and a minimal set of plan-quality checks (recipe time ≤ 30 min, vegetables present, meals not covering more days than they keep) before it can merge.** — Archived 2026-12-08 → `context/archive/2026-12-08-ci-plan-quality-checks/`. Lesson: —.

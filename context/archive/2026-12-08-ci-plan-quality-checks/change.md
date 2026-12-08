@@ -1,10 +1,10 @@
 ---
 change_id: ci-plan-quality-checks
 title: CI with plan-quality checks
-status: implemented
+status: archived
 created: 2026-12-08
 updated: 2026-12-08
-archived_at: null
+archived_at: 2026-12-08T14:45:33Z
 ---
 
 ## Notes
