@@ -68,7 +68,7 @@ def test_valid_plan_has_no_violations(recipes: dict[str, ResolvedRecipe]) -> Non
     assert check_plan(_load_plan(FIXTURE_PLANS / "valid_3_days.json"), recipes) == []
 
 
-def test_example_week_valid_against_corpus() -> None:
+def test_example_week_still_valid() -> None:
     corpus = {r.slug: r for r in load_catalog(REPO_ROOT / "data" / "recipes").recipes}
     plan = _load_plan(REPO_ROOT / "examples" / "plans" / "valid_week.json")
     assert plan.days == 7
@@ -96,7 +96,9 @@ def test_wrong_slot_reported(recipes: dict[str, ResolvedRecipe]) -> None:
 
 def test_too_slow_reported(recipes: dict[str, ResolvedRecipe]) -> None:
     slow = _custom(recipes["red-lentil-soup"], slug="slow-stew", active_minutes=45)
-    violations = check_plan(_plan_with(1, "dinner", "slow-stew"), {**recipes, "slow-stew": slow})
+    # One-day plan: single_day is off, so only the rule under test fires.
+    plan = _plan_with(1, "dinner", "slow-stew", days=1)
+    violations = check_plan(plan, {**recipes, "slow-stew": slow})
     assert _codes(violations) == [(1, MealSlot.DINNER, ViolationCode.TOO_SLOW)]
     assert "45" in violations[0].message
 
@@ -113,7 +115,7 @@ def test_lunch_without_vegetables_reported(recipes: dict[str, ResolvedRecipe]) -
         meal_slots=[MealSlot.BREAKFAST, MealSlot.LUNCH],
     )
     violations = check_plan(
-        _plan_with(1, "lunch", "oat-lunch"), {**recipes, "oat-lunch": lunch_oats}
+        _plan_with(1, "lunch", "oat-lunch", days=1), {**recipes, "oat-lunch": lunch_oats}
     )
     assert _codes(violations) == [(1, MealSlot.LUNCH, ViolationCode.NO_VEGETABLES)]
 
@@ -163,6 +165,7 @@ def test_all_violations_collected(recipes: dict[str, ResolvedRecipe]) -> None:
         (2, MealSlot.LUNCH, ViolationCode.WRONG_SLOT),
         (2, MealSlot.LUNCH, ViolationCode.NO_VEGETABLES),
         (3, MealSlot.BREAKFAST, ViolationCode.NOT_FRESH),
+        (3, MealSlot.BREAKFAST, ViolationCode.SINGLE_DAY),
         (3, MealSlot.DINNER, ViolationCode.UNKNOWN_RECIPE),
         (4, MealSlot.BREAKFAST, ViolationCode.NOT_FRESH),
         (5, MealSlot.BREAKFAST, ViolationCode.WRONG_SLOT),
@@ -185,3 +188,33 @@ def test_violations_ordered_by_day_and_slot(recipes: dict[str, ResolvedRecipe]) 
         (2, MealSlot.LUNCH),
         (2, MealSlot.DINNER),
     ]
+
+
+def test_recipe_on_one_day_reported(recipes: dict[str, ResolvedRecipe]) -> None:
+    stew = _custom(recipes["red-lentil-soup"], slug="one-day-stew")
+    plan = _plan_with(2, "dinner", "one-day-stew")
+    violations = check_plan(plan, {**recipes, "one-day-stew": stew})
+    assert _codes(violations) == [(2, MealSlot.DINNER, ViolationCode.SINGLE_DAY)]
+    assert violations[0].recipe_slug == "one-day-stew"
+    assert "day 2 dinner: one-day-stew is eaten on day 2 only" in violations[0].message
+
+
+def test_same_day_two_slots_counts_once(recipes: dict[str, ResolvedRecipe]) -> None:
+    raw = _valid_plan(3)
+    for meal in raw["meals"]:
+        if meal["day"] == 1 and meal["slot"] in ("lunch", "dinner"):
+            meal["recipe_slug"] = "one-day-stew"
+    stew = _custom(recipes["red-lentil-soup"], slug="one-day-stew")
+    violations = check_plan(MealPlan.model_validate(raw), {**recipes, "one-day-stew": stew})
+    # Reported once, at the recipe's first (day, slot).
+    assert _codes(violations) == [(1, MealSlot.LUNCH, ViolationCode.SINGLE_DAY)]
+
+
+def test_single_day_off_for_one_day_plan(recipes: dict[str, ResolvedRecipe]) -> None:
+    # Every recipe of a one-day plan is eaten on one day only.
+    assert check_plan(MealPlan.model_validate(_valid_plan(1)), recipes) == []
+
+
+def test_single_day_not_reported_for_unknown_recipe(recipes: dict[str, ResolvedRecipe]) -> None:
+    violations = check_plan(_plan_with(2, "dinner", "dragon-stew"), recipes)
+    assert _codes(violations) == [(2, MealSlot.DINNER, ViolationCode.UNKNOWN_RECIPE)]

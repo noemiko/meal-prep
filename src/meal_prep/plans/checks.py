@@ -5,6 +5,8 @@ Defined terms: every recipe is batch-cooked on day 0, so a meal on plan day
 a frozen portion is valid on any day when the recipe is freezable. Lunch and
 dinner need vegetables (breakfast is exempt); a recipe may take at most
 ``MAX_ACTIVE_MINUTES`` hands-on; the slot must be one of the recipe's slots.
+In a plan of 2 or more days every recipe covers several days: it is eaten on at
+least 2 distinct plan days (two slots on the same day count once).
 
 Like the catalog loader, the checker reports every violation, not the first.
 """
@@ -29,6 +31,7 @@ class ViolationCode(StrEnum):
     NO_VEGETABLES = "no_vegetables"
     NOT_FRESH = "not_fresh"
     NOT_FREEZABLE = "not_freezable"
+    SINGLE_DAY = "single_day"
 
 
 class Violation(BaseModel):
@@ -47,7 +50,7 @@ def check_plan(plan: MealPlan, recipes: Mapping[str, ResolvedRecipe]) -> list[Vi
     A meal whose recipe is not in ``recipes`` yields only ``unknown_recipe``.
     """
     violations: list[Violation] = []
-    for meal in sorted(plan.meals, key=lambda m: (m.day, SLOT_ORDER[m.slot])):
+    for meal in _in_order(plan.meals):
         recipe = recipes.get(meal.recipe_slug)
         if recipe is None:
             violations.append(
@@ -56,7 +59,9 @@ def check_plan(plan: MealPlan, recipes: Mapping[str, ResolvedRecipe]) -> list[Vi
             continue
         for code in _recipe_violations(meal, recipe):
             violations.append(_violation(meal, code, _message(code, meal, recipe)))
-    return violations
+    violations.extend(_single_day_violations(plan, recipes))
+    # Stable sort: a meal's single_day follows its other violations.
+    return sorted(violations, key=lambda v: (v.day, SLOT_ORDER[v.slot]))
 
 
 def freshness_violation(meal: PlannedMeal, recipe: ResolvedRecipe) -> ViolationCode | None:
@@ -68,6 +73,30 @@ def freshness_violation(meal: PlannedMeal, recipe: ResolvedRecipe) -> ViolationC
     if meal.day <= recipe.fridge_days:
         return None
     return ViolationCode.NOT_FRESH
+
+
+def _single_day_violations(
+    plan: MealPlan, recipes: Mapping[str, ResolvedRecipe]
+) -> list[Violation]:
+    """One ``single_day`` per known recipe eaten on only one plan day (off for 1-day plans)."""
+    if plan.days <= 1:
+        return []
+    days: dict[str, set[int]] = {}
+    for meal in plan.meals:
+        if meal.recipe_slug in recipes:
+            days.setdefault(meal.recipe_slug, set()).add(meal.day)
+    violations: list[Violation] = []
+    for meal in _in_order(plan.meals):
+        if len(days.get(meal.recipe_slug, ())) == 1:
+            days.pop(meal.recipe_slug)  # report once, at the first (day, slot)
+            code = ViolationCode.SINGLE_DAY
+            detail = _message(code, meal, recipes[meal.recipe_slug])
+            violations.append(_violation(meal, code, detail))
+    return violations
+
+
+def _in_order(meals: list[PlannedMeal]) -> list[PlannedMeal]:
+    return sorted(meals, key=lambda m: (m.day, SLOT_ORDER[m.slot]))
 
 
 def _recipe_violations(meal: PlannedMeal, recipe: ResolvedRecipe) -> list[ViolationCode]:
@@ -111,6 +140,11 @@ def _message(code: ViolationCode, meal: PlannedMeal, recipe: ResolvedRecipe) -> 
             return (
                 f"{slug} is marked frozen but does not freeze — unmark it "
                 f"(keeps {recipe.fridge_days} day(s)) or pick a freezable recipe"
+            )
+        case ViolationCode.SINGLE_DAY:
+            return (
+                f"{slug} is eaten on day {meal.day} only; a batch-cooked recipe must cover "
+                f"at least 2 days — serve it on another day too or replace it"
             )
         case ViolationCode.UNKNOWN_RECIPE:
             return _unknown_message(meal)

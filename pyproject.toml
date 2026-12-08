@@ -11,6 +11,7 @@ dependencies = [
     "alembic>=1.20.1",
     "fastapi>=0.165.2",
     "fastembed>=0.9.1",
+    "langgraph>=1.2.25",
     "pgvector>=0.5.1",
     "psycopg[binary]>=3.3.10",
     "pydantic>=2.14.4",

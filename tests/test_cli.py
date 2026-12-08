@@ -57,8 +57,9 @@ def test_plans_check_invalid_exits_1_and_lists_all(capsys: pytest.CaptureFixture
     plan = PLAN_DIR / "invalid_mixed.json"
     assert main(["plans", "check", str(plan), "--data-dir", str(FIXTURE_DIR)]) == 1
     err = capsys.readouterr().err
-    assert "8 violation(s)" in err
-    for code in ("unknown_recipe", "wrong_slot", "no_vegetables", "not_fresh", "not_freezable"):
+    assert "9 violation(s)" in err
+    codes = ("unknown_recipe", "wrong_slot", "no_vegetables", "not_fresh", "not_freezable")
+    for code in (*codes, "single_day"):
         assert f"[{code}]" in err
     assert "day 3 dinner: unknown recipe 'chickpea-tagine'" in err
 
@@ -82,3 +83,17 @@ def test_plans_check_missing_file_exits_1(
 ) -> None:
     assert main(["plans", "check", str(tmp_path / "nope.json")]) == 1
     assert "cannot read" in capsys.readouterr().err
+
+
+def test_plans_generate_fake_exits_0(capsys: pytest.CaptureFixture[str]) -> None:
+    args = ["plans", "generate", "--days", "3", "--fake", "--data-dir", str(FIXTURE_DIR)]
+    assert main(args) == 0
+    out = capsys.readouterr().out
+    assert out.index("Finding recipes") < out.index("Drafting plan") < out.index("Checking rules")
+    assert "Done" in out
+    assert "overnight-oats" in out and "red-lentil-soup" in out
+
+
+def test_plans_generate_without_fake_not_configured(capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["plans", "generate", "--days", "3"]) == 1
+    assert "real model not configured yet" in capsys.readouterr().err

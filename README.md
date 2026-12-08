@@ -87,6 +87,19 @@ A file with the wrong shape (missing or duplicate meals, day beyond `days`) is r
 | `no_vegetables`  | a lunch or dinner recipe has no vegetables (breakfast is exempt)           |
 | `not_fresh`      | an unfrozen meal is eaten later than the recipe keeps in the fridge        |
 | `not_freezable`  | the meal is marked `frozen`, but the recipe does not freeze                |
+| `single_day`     | a recipe is eaten on only one plan day (plans of 2+ days; off for 1 day)   |
+
+### Generating a plan
+
+```bash
+uv run meal-prep plans generate --days 7 --fake      # canned draft through the generation graph, no API calls
+uv run meal-prep plans generate --days 3 --fake --data-dir tests/fixtures/recipes
+```
+
+`generate` runs the agent graph (find recipes → draft → check → up to 2 repair rounds) and prints one progress line
+per step, then the plan as a day × breakfast/lunch/dinner table with frozen portions marked; it exits 1 and lists the
+remaining problems when no valid plan could be built. For now only `--fake` is wired: it drafts deterministically
+from the catalog (one long-keeping recipe per slot, frozen past its fridge days); the real model comes next.
 
 ## Development
 

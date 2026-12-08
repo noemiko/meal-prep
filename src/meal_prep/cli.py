@@ -10,7 +10,15 @@ from pydantic import ValidationError
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
-from meal_prep.plans import MealPlan, check_plan
+from meal_prep.agent import (
+    CatalogSource,
+    FakePlanLLM,
+    ProgressEvent,
+    candidates_by_slot,
+    canned_draft,
+    generate_plan,
+)
+from meal_prep.plans import MAX_PLAN_DAYS, MealPlan, check_plan
 from meal_prep.recipes import (
     DEFAULT_DATA_DIR,
     Catalog,
@@ -29,10 +37,14 @@ def _load_or_report(data_dir: Path) -> Catalog | None:
     try:
         return load_catalog(data_dir)
     except CatalogError as exc:
-        print(f"{data_dir}: {len(exc.errors)} error(s)", file=sys.stderr)
-        for error in exc.errors:
-            print(f"  - {error}", file=sys.stderr)
+        _report_catalog_errors(data_dir, exc)
         return None
+
+
+def _report_catalog_errors(data_dir: Path, exc: CatalogError) -> None:
+    print(f"{data_dir}: {len(exc.errors)} error(s)", file=sys.stderr)
+    for error in exc.errors:
+        print(f"  - {error}", file=sys.stderr)
 
 
 def _database_error(exc: OperationalError) -> int:
@@ -133,6 +145,70 @@ def _check_plan(args: argparse.Namespace) -> int:
     return 0
 
 
+def _progress_line(event: ProgressEvent) -> str:
+    match event.step:
+        case "finding_recipes":
+            return "Finding recipes…"
+        case "drafting":
+            return "Drafting plan…"
+        case "checking":
+            return "Checking rules…"
+        case "repairing":
+            return f"Fixing {event.problem_count} issue(s) (round {event.round})…"
+        case "done":
+            return "Done"
+        case "failed":
+            return f"Failed — {event.problem_count} issue(s) left"
+
+
+def _plan_table(plan: MealPlan) -> str:
+    """Days as rows, breakfast/lunch/dinner as columns; frozen portions marked."""
+    cells = {
+        (meal.day, meal.slot): meal.recipe_slug + (" (frozen)" if meal.frozen else "")
+        for meal in plan.meals
+    }
+    rows = [["Day", *(slot.capitalize() for slot in MealSlot)]] + [
+        [str(day), *(cells[day, slot] for slot in MealSlot)] for day in range(1, plan.days + 1)
+    ]
+    widths = [max(len(row[col]) for row in rows) for col in range(len(rows[0]))]
+    return "\n".join(
+        "  ".join(cell.ljust(width) for cell, width in zip(row, widths, strict=True)).rstrip()
+        for row in rows
+    )
+
+
+def _generate_plan(args: argparse.Namespace) -> int:
+    if not args.fake:
+        print("real model not configured yet — use --fake", file=sys.stderr)
+        return 1
+    data_dir: Path = args.data_dir
+    try:
+        source = CatalogSource(data_dir)
+    except CatalogError as exc:
+        _report_catalog_errors(data_dir, exc)
+        return 1
+    try:
+        draft = canned_draft(args.days, candidates_by_slot(source))
+    except ValueError as exc:
+        print(f"{data_dir}: cannot build a fake plan: {exc}", file=sys.stderr)
+        return 1
+
+    result = generate_plan(
+        args.days,
+        source,
+        FakePlanLLM([draft]),
+        on_progress=lambda event: print(_progress_line(event), flush=True),
+    )
+    if result.plan is None:
+        print(f"no valid plan after {result.attempts} attempt(s):", file=sys.stderr)
+        for problem in result.problems:
+            print(f"  - {problem}", file=sys.stderr)
+        return 1
+    print()
+    print(_plan_table(result.plan))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="meal-prep")
     groups = parser.add_subparsers(dest="group", required=True)
@@ -189,6 +265,26 @@ def build_parser() -> argparse.ArgumentParser:
         help=f"directory with the recipe YAML files (default: {DEFAULT_DATA_DIR})",
     )
     check.set_defaults(handler=_check_plan)
+
+    generate = plan_commands.add_parser("generate", help="generate a valid multi-day plan")
+    generate.add_argument(
+        "--days",
+        type=int,
+        choices=range(1, MAX_PLAN_DAYS + 1),
+        default=MAX_PLAN_DAYS,
+        metavar="N",
+        help=f"number of days, 1–{MAX_PLAN_DAYS} (default: {MAX_PLAN_DAYS})",
+    )
+    generate.add_argument(
+        "--data-dir",
+        type=Path,
+        default=DEFAULT_DATA_DIR,
+        help=f"directory with the recipe YAML files (default: {DEFAULT_DATA_DIR})",
+    )
+    generate.add_argument(
+        "--fake", action="store_true", help="use a canned draft instead of the real model"
+    )
+    generate.set_defaults(handler=_generate_plan)
 
     return parser
 
