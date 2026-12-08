@@ -317,7 +317,7 @@ No data migration. The `checks` job switches from `pytest` to `pytest -m "not ll
 
 - [x] 2.5 `uv run meal-prep plans generate --days 7` returns a valid plan in ≤ ~30 s with real credentials — 8a3a9f6
 - [x] 2.6 `uv run meal-prep plans eval --runs 3` results recorded in the PR description (pass rate, repairs, p50/max seconds, cost per plan); pass rate after repairs ≥ 90 % across N = 1–7 — 8a3a9f6
-- [x] 2.7 `ANTHROPIC_API_KEY` repo secret added and the eval workflow run once from the Actions tab
+- [ ] 2.7 `ANTHROPIC_API_KEY` repo secret added and the eval workflow run once from the Actions tab
 
 ### Phase 3: Streamlit page
 
