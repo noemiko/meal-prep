@@ -20,6 +20,7 @@ from meal_prep.recipes import (
 )
 from meal_prep.recipes.db import ingredients, recipes
 
+from ..conftest import skip_or_fail
 from .conftest import Edit
 
 pytestmark = pytest.mark.integration
@@ -255,7 +256,7 @@ def fastembed_embedder() -> FastEmbedEmbedder:
     try:
         embedder.embed(["warm soup"])  # downloads the model on first use
     except Exception as exc:  # network/cache failures surface as many exception types
-        pytest.skip(f"fastembed model {embedder.model_name!r} unavailable: {exc}")
+        skip_or_fail(f"fastembed model {embedder.model_name!r} unavailable: {exc}")
     return embedder
 
 

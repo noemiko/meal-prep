@@ -249,25 +249,25 @@ Workflow change: after Phase 2, every change reaches `main` through a branch and
 
 #### Automated
 
-- [x] 1.1 Unit tests pass: `uv run pytest -m "not integration"`
-- [x] 1.2 Type checking passes: `uv run mypy src`
-- [x] 1.3 Lint and format pass: `uv run ruff check && uv run ruff format --check`
-- [x] 1.4 Example week is valid: `uv run meal-prep plans check examples/plans/valid_week.json`
-- [x] 1.5 Invalid fixture fails with every code: `uv run meal-prep plans check tests/fixtures/plans/invalid_mixed.json --data-dir tests/fixtures/recipes` exits 1 and lists all six codes
+- [x] 1.1 Unit tests pass: `uv run pytest -m "not integration"` — 1188eda
+- [x] 1.2 Type checking passes: `uv run mypy src` — 1188eda
+- [x] 1.3 Lint and format pass: `uv run ruff check && uv run ruff format --check` — 1188eda
+- [x] 1.4 Example week is valid: `uv run meal-prep plans check examples/plans/valid_week.json` — 1188eda
+- [x] 1.5 Invalid fixture fails with every code: `uv run meal-prep plans check tests/fixtures/plans/invalid_mixed.json --data-dir tests/fixtures/recipes` exits 1 and lists all six codes — 1188eda
 
 #### Manual
 
-- [x] 1.6 Local `main` pushed to `origin` and this change committed on branch `ci-plan-quality-checks`, not on `main`
-- [x] 1.7 Violation messages for `invalid_mixed.json` are readable and say what to change
-- [x] 1.8 `examples/plans/valid_week.json` reads as a week you would actually eat (2–3 different recipes per slot across the week, frozen portions only where needed)
+- [x] 1.6 Local `main` pushed to `origin` and this change committed on branch `ci-plan-quality-checks`, not on `main` — 1188eda
+- [x] 1.7 Violation messages for `invalid_mixed.json` are readable and say what to change — 1188eda
+- [x] 1.8 `examples/plans/valid_week.json` reads as a week you would actually eat (2–3 different recipes per slot across the week, frozen portions only where needed) — 1188eda
 
 ### Phase 2: CI workflow and merge gate
 
 #### Automated
 
-- [ ] 2.1 Strict mode fails without a database: `CI_STRICT=1 DATABASE_URL=postgresql+psycopg://x:x@localhost:1/x uv run pytest -m integration` exits non-zero (and without `CI_STRICT` the same command skips and exits 0)
-- [ ] 2.2 Full suite still passes locally: `uv run pytest && uv run mypy src && uv run ruff check && uv run ruff format --check`
-- [ ] 2.3 Workflow file is valid YAML with a job named `checks`: `uv run python -c "import yaml,sys; d=yaml.safe_load(open('.github/workflows/ci.yml')); sys.exit(0 if 'checks' in d['jobs'] else 1)"`
+- [x] 2.1 Strict mode fails without a database: `CI_STRICT=1 DATABASE_URL=postgresql+psycopg://x:x@localhost:1/x uv run pytest -m integration` exits non-zero (and without `CI_STRICT` the same command skips and exits 0)
+- [x] 2.2 Full suite still passes locally: `uv run pytest && uv run mypy src && uv run ruff check && uv run ruff format --check`
+- [x] 2.3 Workflow file is valid YAML with a job named `checks`: `uv run python -c "import yaml,sys; d=yaml.safe_load(open('.github/workflows/ci.yml')); sys.exit(0 if 'checks' in d['jobs'] else 1)"`
 - [ ] 2.4 The `checks` job is green on this change's PR: `gh pr checks --required` (after protection) or `gh pr checks` reports `checks` pass
 - [ ] 2.5 Protection is active: `gh api repos/noemiko/meal-prep/branches/main/protection --jq '.required_status_checks.contexts, .enforce_admins.enabled'` prints `["checks"]` and `true`
 

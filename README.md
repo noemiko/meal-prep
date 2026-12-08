@@ -1,5 +1,7 @@
 # MealPilot AI (meal-prep)
 
+[![CI](https://github.com/noemiko/meal-prep/actions/workflows/ci.yml/badge.svg)](https://github.com/noemiko/meal-prep/actions/workflows/ci.yml)
+
 Plans several days of quick meals, a summed shopping list and one batch cooking session.
 
 ## Requirements
@@ -63,6 +65,29 @@ Embeddings are computed locally with [fastembed](https://github.com/qdrant/faste
 The first `seed` or query search downloads the model (~100 MB) into fastembed's local cache; later runs reuse it.
 Rebuild from scratch: `uv run alembic downgrade base && uv run alembic upgrade head && uv run meal-prep recipes seed`.
 
+## Plans
+
+A meal plan is a JSON file: `days` (1–7) and one meal per day and slot (`day`, `slot`, `recipe_slug`, optional
+`frozen`). Every recipe is batch-cooked on day 0, so a meal on day `d` is `d` days old. See
+[`examples/plans/valid_week.json`](examples/plans/valid_week.json).
+
+```bash
+uv run meal-prep plans check examples/plans/valid_week.json                          # check against data/recipes/
+uv run meal-prep plans check my_plan.json --data-dir tests/fixtures/recipes          # check against another catalog
+```
+
+`check` prints `OK` and exits 0, or lists every violation (`[code] day N slot: message — how to fix`) and exits 1.
+A file with the wrong shape (missing or duplicate meals, day beyond `days`) is reported before any guardrail runs.
+
+| Code             | Meaning                                                                    |
+| ---------------- | -------------------------------------------------------------------------- |
+| `unknown_recipe` | the recipe slug is not in the catalog (no other check runs for that meal) |
+| `wrong_slot`     | the recipe is not meant for this meal slot                                 |
+| `too_slow`       | the recipe needs more than 30 active (hands-on) minutes                    |
+| `no_vegetables`  | a lunch or dinner recipe has no vegetables (breakfast is exempt)           |
+| `not_fresh`      | an unfrozen meal is eaten later than the recipe keeps in the fridge        |
+| `not_freezable`  | the meal is marked `frozen`, but the recipe does not freeze                |
+
 ## Development
 
 ```bash
@@ -72,3 +97,16 @@ uv run mypy src                      # type checking (strict)
 uv run ruff check                    # lint
 uv run ruff format                   # format
 ```
+
+## CI
+
+GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs one job, `checks`, on every pull
+request and on pushes to `main`, against a `pgvector/pgvector:pg17` service: `uv sync --locked`, `ruff check`,
+`ruff format --check`, `mypy src`, `meal-prep recipes validate`, `meal-prep plans check
+examples/plans/valid_week.json`, `alembic upgrade head` and the full `pytest` suite. The fastembed model is cached
+between runs.
+
+The job sets `CI_STRICT=1`: tests that need the database or the fastembed model then fail instead of being skipped,
+so CI cannot go green on skipped tests. Locally (without `CI_STRICT`) they stay skips.
+
+`main` is protected: changes land through a pull request whose `checks` job is green; direct pushes are rejected.
