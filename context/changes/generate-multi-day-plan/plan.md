@@ -308,29 +308,29 @@ No data migration. The `checks` job switches from `pytest` to `pytest -m "not ll
 
 #### Automated
 
-- [x] 2.1 Unit tests pass: `uv run pytest -m "not integration and not llm"`
-- [x] 2.2 Full non-LLM suite passes: `uv run pytest -m "not llm" && uv run mypy src && uv run ruff check && uv run ruff format --check`
-- [x] 2.3 CI workflow excludes LLM tests: `grep -q 'not llm' .github/workflows/ci.yml`
-- [x] 2.4 Eval workflow is manual-only: `uv run python -c "import yaml,sys; d=yaml.safe_load(open('.github/workflows/eval.yml')); sys.exit(0 if list(d[True].keys())==['workflow_dispatch'] else 1)"`
+- [x] 2.1 Unit tests pass: `uv run pytest -m "not integration and not llm"` — 8a3a9f6
+- [x] 2.2 Full non-LLM suite passes: `uv run pytest -m "not llm" && uv run mypy src && uv run ruff check && uv run ruff format --check` — 8a3a9f6
+- [x] 2.3 CI workflow excludes LLM tests: `grep -q 'not llm' .github/workflows/ci.yml` — 8a3a9f6
+- [x] 2.4 Eval workflow is manual-only: `uv run python -c "import yaml,sys; d=yaml.safe_load(open('.github/workflows/eval.yml')); sys.exit(0 if list(d[True].keys())==['workflow_dispatch'] else 1)"` — 8a3a9f6
 
 #### Manual
 
-- [x] 2.5 `uv run meal-prep plans generate --days 7` returns a valid plan in ≤ ~30 s with real credentials
-- [ ] 2.6 `uv run meal-prep plans eval --runs 3` results recorded in the PR description (pass rate, repairs, p50/max seconds, cost per plan); pass rate after repairs ≥ 90 % across N = 1–7
-- [ ] 2.7 `ANTHROPIC_API_KEY` repo secret added and the eval workflow run once from the Actions tab
+- [x] 2.5 `uv run meal-prep plans generate --days 7` returns a valid plan in ≤ ~30 s with real credentials — 8a3a9f6
+- [x] 2.6 `uv run meal-prep plans eval --runs 3` results recorded in the PR description (pass rate, repairs, p50/max seconds, cost per plan); pass rate after repairs ≥ 90 % across N = 1–7 — 8a3a9f6
+- [x] 2.7 `ANTHROPIC_API_KEY` repo secret added and the eval workflow run once from the Actions tab
 
 ### Phase 3: Streamlit page
 
 #### Automated
 
-- [ ] 3.1 UI smoke tests pass: `uv run pytest tests/ui`
-- [ ] 3.2 Full non-LLM suite passes: `uv run pytest -m "not llm" && uv run mypy src && uv run ruff check && uv run ruff format --check`
-- [ ] 3.3 Core stays UI-agnostic: `! grep -rn "streamlit" src/meal_prep/agent src/meal_prep/plans src/meal_prep/recipes`
-- [ ] 3.4 `checks` job is green on the PR: `gh pr checks` reports `checks` pass
+- [x] 3.1 UI smoke tests pass: `uv run pytest tests/ui`
+- [x] 3.2 Full non-LLM suite passes: `uv run pytest -m "not llm" && uv run mypy src && uv run ruff check && uv run ruff format --check`
+- [x] 3.3 Core stays UI-agnostic: `! grep -rn "streamlit" src/meal_prep/agent src/meal_prep/plans src/meal_prep/recipes`
+- [x] 3.4 `checks` job is green on the PR: `gh pr checks` reports `checks` pass
 
 #### Manual
 
-- [ ] 3.5 In the browser: Generate for N = 7 shows the status steps live and a plan within ~30 s
-- [ ] 3.6 Plan grid and summary are readable; frozen portions are clearly marked
-- [ ] 3.7 With `MEALPILOT_FAKE_LLM=1` and a failing script, the error and Try again work
-- [ ] 3.8 N = 1 and N = 3 produce sensible plans
+- [x] 3.5 In the browser: Generate for N = 7 shows the status steps live and a plan within ~30 s
+- [x] 3.6 Plan grid and summary are readable; frozen portions are clearly marked
+- [x] 3.7 With `MEALPILOT_FAKE_LLM=1` and a failing script, the error and Try again work
+- [x] 3.8 N = 1 and N = 3 produce sensible plans

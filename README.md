@@ -117,10 +117,38 @@ seconds, tokens and an estimated cost (approximate list prices in `meal_prep.age
 [`Plan eval`](.github/workflows/eval.yml) workflow runs it on demand from the Actions tab (inputs `runs`, `days`;
 needs the `ANTHROPIC_API_KEY` repository secret) and uploads `eval.json` as an artifact.
 
+## Run the app
+
+A Streamlit page over the same agent: pick 1–7 days, click **Generate** and watch the steps (finding recipes,
+drafting, checking rules, fixing issues per repair round). A valid plan is shown as a day × breakfast/lunch/dinner
+grid of recipe names, with ❄ marking frozen portions, followed by a cooking summary (portions per recipe, of which
+frozen). When no valid plan could be built it says so, lists what was still wrong and offers **Try again**.
+
+```bash
+ant auth login                               # once: Claude credentials (or export ANTHROPIC_API_KEY / put it in .env)
+docker compose up -d db                      # Postgres + pgvector
+uv run alembic upgrade head                  # create the schema
+uv run meal-prep recipes seed                # load data/recipes/ into the database
+uv run streamlit run src/meal_prep/ui/app.py # opens http://localhost:8501
+```
+
+Environment variables of the page (read at each generation):
+
+| Variable                  | Effect                                                                                   |
+| ------------------------- | ---------------------------------------------------------------------------------------- |
+| `MEALPILOT_DATA_DIR=DIR`  | take recipes from this YAML catalog instead of the database (no `docker compose` needed) |
+| `MEALPILOT_FAKE_LLM=1`    | no API calls: a canned valid plan from the catalog (`MEALPILOT_DATA_DIR`, default `data/recipes`) |
+| `MEALPILOT_FAKE_LLM=fail` | no API calls: drafts that never pass, to see the error and **Try again**                 |
+
+```bash
+MEALPILOT_FAKE_LLM=1 uv run streamlit run src/meal_prep/ui/app.py      # try the page offline
+MEALPILOT_FAKE_LLM=fail uv run streamlit run src/meal_prep/ui/app.py   # the failure / retry state
+```
+
 ## Development
 
 ```bash
-uv run pytest -m "not integration and not llm"   # unit tests (no database, no API calls)
+uv run pytest -m "not integration and not llm"   # unit tests, incl. Streamlit AppTest smoke tests (no database, no API calls)
 uv run pytest -m integration         # integration tests (need `docker compose up -d db`; skipped if unreachable)
 uv run pytest -m llm                 # real Claude API tests (cost money; skipped without credentials)
 uv run mypy src                      # type checking (strict)

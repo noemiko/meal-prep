@@ -7,7 +7,6 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-import anthropic
 from pydantic import ValidationError
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
@@ -24,7 +23,7 @@ from meal_prep.agent import (
     canned_draft,
     generate_plan,
 )
-from meal_prep.agent.anthropic_llm import AnthropicPlanLLM
+from meal_prep.agent.anthropic_llm import from_settings
 from meal_prep.agent.evaluate import DaysStats, parse_days, run_eval
 from meal_prep.config import Settings, get_settings
 from meal_prep.plans import MAX_PLAN_DAYS, MealPlan, check_plan
@@ -188,9 +187,7 @@ def _plan_table(plan: MealPlan) -> str:
 
 def _real_llm(settings: Settings) -> PlanLLM:
     """The Claude-backed model; tests replace this factory to stay offline."""
-    key = settings.ANTHROPIC_API_KEY
-    client = anthropic.Anthropic(api_key=key.get_secret_value()) if key else None
-    return AnthropicPlanLLM(model=settings.PLAN_MODEL, effort=settings.PLAN_EFFORT, client=client)
+    return from_settings(settings)
 
 
 def _catalog_source(data_dir: Path) -> CatalogSource | None:

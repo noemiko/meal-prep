@@ -25,7 +25,7 @@ from anthropic.types.beta import BetaMessage, BetaTextBlockParam
 from pydantic import ValidationError
 
 from meal_prep.agent.llm import DraftRequest, LLMUsage, PlanDraft, PlanLLMError
-from meal_prep.config import DEFAULT_PLAN_MODEL, Effort
+from meal_prep.config import DEFAULT_PLAN_MODEL, Effort, Settings
 from meal_prep.plans import MAX_PLAN_DAYS
 from meal_prep.recipes import MealSlot, ResolvedRecipe
 from meal_prep.recipes.models import MAX_ACTIVE_MINUTES
@@ -127,6 +127,18 @@ class AnthropicPlanLLM:
                 usage,
             ) from exc
         return draft, usage
+
+
+def from_settings(settings: Settings) -> AnthropicPlanLLM:
+    """The Claude-backed model configured by ``settings`` (shared by the CLI and the UI).
+
+    The SDK never reads ``.env``, so an ``ANTHROPIC_API_KEY`` found there by ``Settings``
+    is passed to the client explicitly; without one the SDK resolves credentials itself
+    (an ``ant auth login`` profile, or the environment).
+    """
+    key = settings.ANTHROPIC_API_KEY
+    client = anthropic.Anthropic(api_key=key.get_secret_value()) if key else None
+    return AnthropicPlanLLM(model=settings.PLAN_MODEL, effort=settings.PLAN_EFFORT, client=client)
 
 
 def system_prompt(candidates: Mapping[MealSlot, Sequence[ResolvedRecipe]]) -> str:
