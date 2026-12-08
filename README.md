@@ -31,6 +31,10 @@ uv run meal-prep recipes schema                                    # print JSON 
 
 `validate` prints every error it finds (file, recipe, ingredient) and exits with code 1, or prints counts on success.
 
+To add recipes, follow [`docs/recipes/drafting-prompt.md`](docs/recipes/drafting-prompt.md): a reusable LLM drafting
+prompt (built on the exported schema `docs/recipes/recipe.schema.json` and the current vocabulary) and the review
+checklist every recipe passes before it is added. `tests/recipes/test_corpus.py` guards the corpus size and coverage.
+
 ## Database
 
 Recipes are synced into PostgreSQL + pgvector, a derived index rebuildable from `data/recipes/` at any time.

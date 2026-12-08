@@ -1,7 +1,8 @@
-# Recipe corpus. Starter set mirroring the test fixtures; the reviewed ~30-recipe corpus arrives later.
+# Recipe corpus: reviewed, everyday recipes (active time <= 30 min).
+# To add a recipe, follow docs/recipes/drafting-prompt.md and run `uv run meal-prep recipes validate`.
 recipes:
-  # Long passive time: active 5, total 480 is valid.
-  # Uses an ingredient in `piece` units with grams_per_piece (banana).
+  # ---------------------------------------------------------------- breakfast
+
   - slug: overnight-oats
     name: Overnight oats with banana
     description: Oats soaked overnight in milk with chia seeds and sliced banana.
@@ -20,7 +21,207 @@ recipes:
       - Top with sliced banana, close and refrigerate overnight.
     tags: [make-ahead, no-cook]
 
-  # Vegetables present.
+  - slug: yogurt-honey-walnut-bowl
+    name: Yogurt bowl with honey and walnuts
+    description: Greek yogurt topped with honey and chopped walnuts.
+    meal_slots: [breakfast]
+    category: no_cook_assembly
+    servings: 1
+    active_minutes: 3
+    total_minutes: 3
+    ingredients:
+      - {ingredient: greek-yogurt, quantity: 200, unit: g}
+      - {ingredient: honey, quantity: 2, unit: tsp}
+      - {ingredient: walnuts, quantity: 20, unit: g, note: chopped}
+    steps:
+      - Spoon yogurt into a bowl, drizzle with honey and scatter walnuts on top.
+    tags: [no-cook]
+
+  - slug: berry-chia-pudding
+    name: Berry chia pudding
+    description: Chia seeds set in milk with honey, topped with thawed mixed berries.
+    meal_slots: [breakfast]
+    category: overnight_breakfast
+    servings: 2
+    active_minutes: 5
+    total_minutes: 240
+    ingredients:
+      - {ingredient: chia-seeds, quantity: 60, unit: g}
+      - {ingredient: milk, quantity: 400, unit: ml}
+      - {ingredient: honey, quantity: 4, unit: tsp}
+      - {ingredient: frozen-mixed-berries, quantity: 200, unit: g}
+    steps:
+      - Whisk chia seeds, milk and honey in a bowl; stir again after 10 minutes so no lumps form.
+      - Divide between two jars, spoon the frozen berries on top and refrigerate at least 4 hours or overnight.
+    tags: [make-ahead, no-cook, vegetarian, sweet]
+
+  - slug: blueberry-baked-oats
+    name: Blueberry baked oats
+    description: Oats baked with mashed banana, egg, milk and blueberries; slice into squares for the week.
+    meal_slots: [breakfast]
+    category: baked_breakfast
+    servings: 4
+    active_minutes: 10
+    total_minutes: 45
+    ingredients:
+      - {ingredient: rolled-oats, quantity: 200, unit: g}
+      - {ingredient: milk, quantity: 400, unit: ml}
+      - {ingredient: egg, quantity: 2, unit: piece}
+      - {ingredient: banana, quantity: 2, unit: piece, note: mashed}
+      - {ingredient: blueberries, quantity: 150, unit: g, note: fresh or frozen}
+      - {ingredient: baking-powder, quantity: 1, unit: tsp}
+      - {ingredient: ground-cinnamon, quantity: 1, unit: tsp}
+      - {ingredient: honey, quantity: 4, unit: tsp}
+    steps:
+      - Heat the oven to 190 °C and grease a 20 × 20 cm baking dish.
+      - Mash the bananas, then whisk in eggs, milk and honey.
+      - Stir in oats, baking powder and cinnamon, fold in the blueberries and pour into the dish.
+      - Bake for 30–35 minutes until set and golden; cool, cut into 4 portions.
+    tags: [batch-friendly, freezer-friendly, vegetarian, sweet, oven]
+
+  - slug: banana-oat-pancakes
+    name: Banana oat pancakes
+    description: Blender pancakes made from oats, banana, egg and milk; reheat in a toaster or pan.
+    meal_slots: [breakfast]
+    category: baked_breakfast
+    servings: 2
+    active_minutes: 20
+    total_minutes: 25
+    ingredients:
+      - {ingredient: rolled-oats, quantity: 100, unit: g}
+      - {ingredient: banana, quantity: 2, unit: piece}
+      - {ingredient: egg, quantity: 2, unit: piece}
+      - {ingredient: milk, quantity: 120, unit: ml}
+      - {ingredient: baking-powder, quantity: 1, unit: tsp}
+      - {ingredient: ground-cinnamon, quantity: 0.5, unit: tsp}
+      - {ingredient: vegetable-oil, quantity: 10, unit: ml, note: for the pan}
+    steps:
+      - Blend oats, bananas, eggs, milk, baking powder and cinnamon until smooth; rest 5 minutes.
+      - Heat a lightly oiled frying pan over medium heat and cook small pancakes 2 minutes per side.
+      - Cool on a rack before boxing; they keep in the fridge or freeze flat.
+    tags: [freezer-friendly, vegetarian, sweet, stovetop]
+
+  - slug: spinach-feta-egg-muffins
+    name: Spinach, pepper and feta egg muffins
+    description: Baked egg cups with spinach, red pepper, spring onion and feta; grab-and-go breakfast.
+    meal_slots: [breakfast]
+    category: egg_dish
+    servings: 6
+    active_minutes: 15
+    total_minutes: 40
+    ingredients:
+      - {ingredient: egg, quantity: 10, unit: piece}
+      - {ingredient: baby-spinach, quantity: 100, unit: g, note: chopped}
+      - {ingredient: red-bell-pepper, quantity: 1, unit: piece, note: finely diced}
+      - {ingredient: spring-onion, quantity: 3, unit: piece, note: sliced}
+      - {ingredient: feta, quantity: 100, unit: g, note: crumbled}
+      - {ingredient: olive-oil, quantity: 5, unit: ml, note: to grease the tin}
+      - {ingredient: salt, quantity: 0.5, unit: tsp}
+      - {ingredient: black-pepper, quantity: 0.5, unit: tsp}
+    steps:
+      - Heat the oven to 180 °C and grease a 12-hole muffin tin.
+      - Divide spinach, pepper, spring onion and feta between the holes.
+      - Whisk eggs with salt and pepper and pour over the vegetables.
+      - Bake for 20–22 minutes until just set; cool before storing (2 muffins per serving).
+    tags: [batch-friendly, freezer-friendly, vegetarian, high-protein, oven, grab-and-go]
+
+  - slug: vegetable-frittata
+    name: Courgette, pepper and cheddar frittata
+    description: A thick oven-finished frittata with courgette, pepper, onion and spinach, good warm or cold.
+    meal_slots: [breakfast, lunch]
+    category: egg_dish
+    servings: 4
+    active_minutes: 15
+    total_minutes: 35
+    ingredients:
+      - {ingredient: olive-oil, quantity: 15, unit: ml}
+      - {ingredient: onion, quantity: 1, unit: piece, note: sliced}
+      - {ingredient: courgette, quantity: 1, unit: piece, note: diced}
+      - {ingredient: red-bell-pepper, quantity: 1, unit: piece, note: diced}
+      - {ingredient: baby-spinach, quantity: 80, unit: g}
+      - {ingredient: egg, quantity: 8, unit: piece}
+      - {ingredient: milk, quantity: 60, unit: ml}
+      - {ingredient: cheddar, quantity: 60, unit: g, note: grated}
+      - {ingredient: salt, quantity: 0.5, unit: tsp}
+      - {ingredient: black-pepper, quantity: 0.5, unit: tsp}
+    steps:
+      - Heat the oven to 190 °C.
+      - Fry onion, courgette and pepper in olive oil in an ovenproof pan for 6–7 minutes; wilt in the spinach.
+      - Whisk eggs, milk, salt and pepper, pour over the vegetables and scatter the cheddar on top.
+      - Cook on the hob for 3 minutes until the edges set, then bake 15 minutes until firm. Cut into 4 wedges.
+    tags: [batch-friendly, vegetarian, high-protein, one-pan, gluten-free]
+
+  - slug: freezer-breakfast-burritos
+    name: Freezer breakfast burritos
+    description: Tortillas filled with scrambled egg, black beans, pepper and cheddar, wrapped for the freezer.
+    meal_slots: [breakfast]
+    category: egg_dish
+    servings: 4
+    active_minutes: 25
+    total_minutes: 30
+    ingredients:
+      - {ingredient: vegetable-oil, quantity: 10, unit: ml}
+      - {ingredient: red-bell-pepper, quantity: 1, unit: piece, note: diced}
+      - {ingredient: spring-onion, quantity: 2, unit: piece, note: sliced}
+      - {ingredient: black-beans, quantity: 240, unit: g, note: drained and rinsed}
+      - {ingredient: egg, quantity: 8, unit: piece}
+      - {ingredient: cheddar, quantity: 80, unit: g, note: grated}
+      - {ingredient: flour-tortilla, quantity: 4, unit: piece, note: large}
+      - {ingredient: smoked-paprika, quantity: 0.5, unit: tsp}
+      - {ingredient: salt, quantity: 0.5, unit: tsp}
+    steps:
+      - Fry the pepper and spring onion in oil for 4 minutes, add beans and paprika and warm through.
+      - Push to one side, scramble the eggs with salt until just set and mix everything together.
+      - Cool for 5 minutes, divide over the tortillas, top with cheddar and roll up tightly.
+      - Wrap each in foil; reheat from the fridge in a dry pan or from frozen in the oven at 180 °C for 25 minutes.
+    tags: [batch-friendly, freezer-friendly, vegetarian, high-protein, grab-and-go]
+
+  - slug: courgette-cheddar-muffins
+    name: Courgette and cheddar breakfast muffins
+    description: Savoury muffins with grated courgette, cheddar and spring onion.
+    meal_slots: [breakfast]
+    category: baked_breakfast
+    servings: 6
+    active_minutes: 15
+    total_minutes: 45
+    ingredients:
+      - {ingredient: plain-flour, quantity: 250, unit: g}
+      - {ingredient: baking-powder, quantity: 3, unit: tsp}
+      - {ingredient: salt, quantity: 0.5, unit: tsp}
+      - {ingredient: egg, quantity: 2, unit: piece}
+      - {ingredient: milk, quantity: 200, unit: ml}
+      - {ingredient: olive-oil, quantity: 60, unit: ml}
+      - {ingredient: courgette, quantity: 1, unit: piece, note: grated and squeezed dry}
+      - {ingredient: cheddar, quantity: 100, unit: g, note: grated}
+      - {ingredient: spring-onion, quantity: 2, unit: piece, note: sliced}
+    steps:
+      - Heat the oven to 190 °C and line a 12-hole muffin tin.
+      - Mix flour, baking powder and salt; whisk eggs, milk and oil in a jug.
+      - Stir the wet into the dry until just combined, then fold in courgette, cheddar and spring onion.
+      - Divide between the cases and bake 22–25 minutes until risen and golden (2 muffins per serving).
+    tags: [batch-friendly, freezer-friendly, vegetarian, savoury, oven, grab-and-go]
+
+  - slug: cottage-cheese-tomato-toast
+    name: Cottage cheese toast with tomato and cucumber
+    description: Wholemeal toast topped with cottage cheese, cherry tomatoes and cucumber.
+    meal_slots: [breakfast]
+    category: no_cook_assembly
+    servings: 1
+    active_minutes: 5
+    total_minutes: 5
+    ingredients:
+      - {ingredient: wholemeal-bread, quantity: 2, unit: piece, note: slices}
+      - {ingredient: cottage-cheese, quantity: 150, unit: g}
+      - {ingredient: cherry-tomatoes, quantity: 100, unit: g, note: halved}
+      - {ingredient: cucumber, quantity: 80, unit: g, note: sliced}
+      - {ingredient: black-pepper, quantity: 0.25, unit: tsp}
+    steps:
+      - Toast the bread, spread with cottage cheese and top with tomatoes and cucumber.
+      - Season with black pepper and eat straight away.
+    tags: [quick, vegetarian, high-protein, savoury]
+
+  # ------------------------------------------------------------ lunch / dinner
+
   - slug: red-lentil-soup
     name: Red lentil soup
     description: A thick, warming soup of red lentils, onion and carrot with cumin.
@@ -43,19 +244,476 @@ recipes:
       - Simmer for 20 minutes until the lentils fall apart; season with salt and blend if liked.
     tags: [batch-friendly, vegan]
 
-  # No vegetable ingredient: has_vegetables must be false.
-  - slug: yogurt-honey-walnut-bowl
-    name: Yogurt bowl with honey and walnuts
-    description: Greek yogurt topped with honey and chopped walnuts.
-    meal_slots: [breakfast]
-    category: no_cook_assembly
-    servings: 1
-    active_minutes: 3
-    total_minutes: 3
+  - slug: vegetable-minestrone
+    name: Vegetable minestrone
+    description: Chunky Italian vegetable soup with cannellini beans and small pasta.
+    meal_slots: [lunch, dinner]
+    category: soup_stew
+    servings: 5
+    active_minutes: 20
+    total_minutes: 50
     ingredients:
-      - {ingredient: greek-yogurt, quantity: 200, unit: g}
-      - {ingredient: honey, quantity: 2, unit: tsp}
-      - {ingredient: walnuts, quantity: 20, unit: g, note: chopped}
+      - {ingredient: olive-oil, quantity: 15, unit: ml}
+      - {ingredient: onion, quantity: 1, unit: piece, note: diced}
+      - {ingredient: carrot, quantity: 2, unit: piece, note: diced}
+      - {ingredient: celery, quantity: 2, unit: piece, note: "sticks, diced"}
+      - {ingredient: garlic, quantity: 2, unit: piece, note: "cloves, crushed"}
+      - {ingredient: courgette, quantity: 1, unit: piece, note: diced}
+      - {ingredient: chopped-tomatoes, quantity: 400, unit: g, note: 1 can}
+      - {ingredient: vegetable-stock, quantity: 1200, unit: ml}
+      - {ingredient: cannellini-beans, quantity: 240, unit: g, note: drained}
+      - {ingredient: small-pasta, quantity: 100, unit: g}
+      - {ingredient: dried-oregano, quantity: 1, unit: tsp}
+      - {ingredient: salt, quantity: 1, unit: tsp}
     steps:
-      - Spoon yogurt into a bowl, drizzle with honey and scatter walnuts on top.
-    tags: [no-cook]
+      - Soften onion, carrot and celery in olive oil for 8 minutes; add garlic for 1 minute.
+      - Add courgette, tomatoes, stock and oregano; simmer 15 minutes.
+      - Add beans and pasta and simmer 10 minutes more until the pasta is tender; season.
+    tags: [batch-friendly, freezer-friendly, vegan, soup, one-pot]
+
+  - slug: butternut-squash-soup
+    name: Butternut squash soup
+    description: Smooth butternut squash and carrot soup with a splash of coconut milk.
+    meal_slots: [lunch, dinner]
+    category: soup_stew
+    servings: 4
+    active_minutes: 15
+    total_minutes: 45
+    ingredients:
+      - {ingredient: olive-oil, quantity: 15, unit: ml}
+      - {ingredient: onion, quantity: 1, unit: piece, note: chopped}
+      - {ingredient: garlic, quantity: 2, unit: piece, note: cloves}
+      - {ingredient: butternut-squash, quantity: 900, unit: g, note: "peeled, cubed"}
+      - {ingredient: carrot, quantity: 2, unit: piece, note: sliced}
+      - {ingredient: ground-cumin, quantity: 1, unit: tsp}
+      - {ingredient: vegetable-stock, quantity: 1000, unit: ml}
+      - {ingredient: coconut-milk, quantity: 200, unit: ml}
+      - {ingredient: salt, quantity: 1, unit: tsp}
+    steps:
+      - Soften onion and garlic in olive oil for 5 minutes, stir in cumin.
+      - Add squash, carrot and stock, cover and simmer 25 minutes until very soft.
+      - Blend until smooth, stir in coconut milk and season.
+    tags: [batch-friendly, freezer-friendly, vegan, soup, gluten-free]
+
+  - slug: sweet-potato-black-bean-chili
+    name: Sweet potato and black bean chili
+    description: Vegetarian chili of sweet potato, black beans, pepper and tomatoes.
+    meal_slots: [lunch, dinner]
+    category: soup_stew
+    servings: 5
+    active_minutes: 15
+    total_minutes: 50
+    ingredients:
+      - {ingredient: olive-oil, quantity: 15, unit: ml}
+      - {ingredient: onion, quantity: 1, unit: piece, note: diced}
+      - {ingredient: red-bell-pepper, quantity: 1, unit: piece, note: diced}
+      - {ingredient: garlic, quantity: 2, unit: piece, note: "cloves, crushed"}
+      - {ingredient: chili-powder, quantity: 2, unit: tsp}
+      - {ingredient: ground-cumin, quantity: 1, unit: tsp}
+      - {ingredient: sweet-potato, quantity: 2, unit: piece, note: "peeled, 2 cm cubes"}
+      - {ingredient: chopped-tomatoes, quantity: 800, unit: g, note: 2 cans}
+      - {ingredient: black-beans, quantity: 480, unit: g, note: "2 cans, drained"}
+      - {ingredient: vegetable-stock, quantity: 250, unit: ml}
+      - {ingredient: salt, quantity: 1, unit: tsp}
+    steps:
+      - Soften onion and pepper in olive oil for 6 minutes; add garlic, chili powder and cumin for 1 minute.
+      - Add sweet potato, tomatoes and stock; cover and simmer 25 minutes.
+      - Stir in the beans and simmer 10 minutes uncovered until thick; season.
+    tags: [batch-friendly, freezer-friendly, vegan, one-pot, gluten-free]
+
+  - slug: beef-chili-con-carne
+    name: Beef chili con carne
+    description: Classic minced beef chili with kidney beans, pepper and tomatoes.
+    meal_slots: [lunch, dinner]
+    category: meat_dish
+    servings: 5
+    active_minutes: 20
+    total_minutes: 60
+    ingredients:
+      - {ingredient: olive-oil, quantity: 15, unit: ml}
+      - {ingredient: onion, quantity: 1, unit: piece, note: diced}
+      - {ingredient: red-bell-pepper, quantity: 1, unit: piece, note: diced}
+      - {ingredient: garlic, quantity: 2, unit: piece, note: "cloves, crushed"}
+      - {ingredient: beef-mince, quantity: 500, unit: g}
+      - {ingredient: chili-powder, quantity: 2, unit: tsp}
+      - {ingredient: ground-cumin, quantity: 1, unit: tsp}
+      - {ingredient: chopped-tomatoes, quantity: 800, unit: g, note: 2 cans}
+      - {ingredient: kidney-beans, quantity: 240, unit: g, note: drained}
+      - {ingredient: salt, quantity: 1, unit: tsp}
+      - {ingredient: basmati-rice, quantity: 300, unit: g, note: to serve}
+    steps:
+      - Soften onion and pepper in oil for 5 minutes, add garlic, then brown the mince for 5 minutes.
+      - Stir in chili powder and cumin, add tomatoes, cover and simmer 35 minutes, stirring now and then.
+      - Add kidney beans for the last 10 minutes; season. Cook the rice while the chili simmers.
+    tags: [batch-friendly, freezer-friendly, high-protein, one-pot, gluten-free]
+
+  - slug: chickpea-spinach-curry
+    name: Chickpea and spinach curry
+    description: Mild coconut curry with chickpeas, tomatoes and spinach, served with rice.
+    meal_slots: [lunch, dinner]
+    category: vegetarian_cooked
+    servings: 4
+    active_minutes: 20
+    total_minutes: 35
+    ingredients:
+      - {ingredient: vegetable-oil, quantity: 15, unit: ml}
+      - {ingredient: onion, quantity: 1, unit: piece, note: diced}
+      - {ingredient: garlic, quantity: 3, unit: piece, note: "cloves, crushed"}
+      - {ingredient: fresh-ginger, quantity: 15, unit: g, note: grated}
+      - {ingredient: curry-powder, quantity: 2, unit: tsp}
+      - {ingredient: chopped-tomatoes, quantity: 400, unit: g, note: 1 can}
+      - {ingredient: coconut-milk, quantity: 400, unit: ml, note: 1 can}
+      - {ingredient: chickpeas, quantity: 480, unit: g, note: "2 cans, drained"}
+      - {ingredient: baby-spinach, quantity: 150, unit: g}
+      - {ingredient: salt, quantity: 1, unit: tsp}
+      - {ingredient: basmati-rice, quantity: 280, unit: g, note: to serve}
+    steps:
+      - Soften the onion in oil for 5 minutes; add garlic, ginger and curry powder for 1 minute.
+      - Add tomatoes, coconut milk and chickpeas and simmer 15 minutes; cook the rice meanwhile.
+      - Stir in the spinach until wilted and season.
+    tags: [batch-friendly, freezer-friendly, vegan, curry, one-pot]
+
+  - slug: lentil-mushroom-bolognese
+    name: Lentil and mushroom bolognese
+    description: Meat-free bolognese of red lentils, mushrooms and carrot in tomato sauce, over spaghetti.
+    meal_slots: [lunch, dinner]
+    category: vegetarian_cooked
+    servings: 4
+    active_minutes: 20
+    total_minutes: 45
+    ingredients:
+      - {ingredient: olive-oil, quantity: 15, unit: ml}
+      - {ingredient: onion, quantity: 1, unit: piece, note: finely diced}
+      - {ingredient: carrot, quantity: 1, unit: piece, note: grated}
+      - {ingredient: mushrooms, quantity: 250, unit: g, note: finely chopped}
+      - {ingredient: garlic, quantity: 2, unit: piece, note: "cloves, crushed"}
+      - {ingredient: red-lentils, quantity: 150, unit: g, note: rinsed}
+      - {ingredient: chopped-tomatoes, quantity: 800, unit: g, note: 2 cans}
+      - {ingredient: vegetable-stock, quantity: 300, unit: ml}
+      - {ingredient: dried-oregano, quantity: 1, unit: tsp}
+      - {ingredient: salt, quantity: 1, unit: tsp}
+      - {ingredient: spaghetti, quantity: 320, unit: g}
+    steps:
+      - Fry onion, carrot and mushrooms in olive oil for 8 minutes until the mushrooms brown; add garlic.
+      - Add lentils, tomatoes, stock and oregano and simmer 25 minutes until thick; season.
+      - Cook the spaghetti; store sauce and pasta separately for best texture.
+    tags: [batch-friendly, freezer-friendly, vegan, pasta]
+
+  - slug: spinach-tomato-pasta-bake
+    name: Tomato, spinach and mozzarella pasta bake
+    description: Penne in a courgette-tomato sauce with spinach, baked under mozzarella.
+    meal_slots: [lunch, dinner]
+    category: vegetarian_cooked
+    servings: 4
+    active_minutes: 20
+    total_minutes: 45
+    ingredients:
+      - {ingredient: penne, quantity: 320, unit: g}
+      - {ingredient: olive-oil, quantity: 15, unit: ml}
+      - {ingredient: onion, quantity: 1, unit: piece, note: diced}
+      - {ingredient: courgette, quantity: 1, unit: piece, note: diced}
+      - {ingredient: garlic, quantity: 2, unit: piece, note: "cloves, crushed"}
+      - {ingredient: chopped-tomatoes, quantity: 800, unit: g, note: 2 cans}
+      - {ingredient: dried-oregano, quantity: 1, unit: tsp}
+      - {ingredient: baby-spinach, quantity: 150, unit: g}
+      - {ingredient: mozzarella, quantity: 1, unit: piece, note: torn}
+      - {ingredient: salt, quantity: 1, unit: tsp}
+    steps:
+      - Heat the oven to 200 °C. Cook the penne 2 minutes less than the packet says; drain.
+      - Meanwhile soften onion and courgette in oil for 6 minutes, add garlic, tomatoes and oregano and simmer 8 minutes.
+      - Stir in the spinach and pasta, season, tip into a baking dish and top with mozzarella.
+      - Bake 20 minutes until bubbling.
+    tags: [batch-friendly, freezer-friendly, vegetarian, pasta, oven]
+
+  - slug: sheet-pan-chicken-vegetables
+    name: Sheet-pan chicken with sweet potato and broccoli
+    description: Paprika chicken thighs roasted on one tray with sweet potato, broccoli and red onion.
+    meal_slots: [lunch, dinner]
+    category: poultry_dish
+    servings: 4
+    active_minutes: 15
+    total_minutes: 50
+    ingredients:
+      - {ingredient: chicken-thighs, quantity: 600, unit: g, note: "boneless, skinless"}
+      - {ingredient: sweet-potato, quantity: 2, unit: piece, note: 2 cm cubes}
+      - {ingredient: broccoli, quantity: 300, unit: g, note: florets}
+      - {ingredient: red-onion, quantity: 1, unit: piece, note: wedges}
+      - {ingredient: olive-oil, quantity: 30, unit: ml}
+      - {ingredient: smoked-paprika, quantity: 2, unit: tsp}
+      - {ingredient: garlic, quantity: 3, unit: piece, note: "cloves, crushed"}
+      - {ingredient: salt, quantity: 1, unit: tsp}
+    steps:
+      - Heat the oven to 210 °C. Toss sweet potato and onion with half the oil and salt on a large tray; roast 10 minutes.
+      - Toss chicken with the remaining oil, paprika, garlic and salt; add to the tray with the broccoli.
+      - Roast 25 minutes more until the chicken is cooked through and the vegetables are browned.
+    tags: [batch-friendly, freezer-friendly, high-protein, one-pan, oven, gluten-free]
+
+  - slug: chicken-vegetable-stir-fry
+    name: Chicken and vegetable stir-fry with rice
+    description: Quick soy-garlic stir-fry of chicken breast, broccoli, pepper and carrot.
+    meal_slots: [lunch, dinner]
+    category: poultry_dish
+    servings: 4
+    active_minutes: 25
+    total_minutes: 30
+    ingredients:
+      - {ingredient: basmati-rice, quantity: 280, unit: g}
+      - {ingredient: vegetable-oil, quantity: 15, unit: ml}
+      - {ingredient: chicken-breast, quantity: 500, unit: g, note: thin strips}
+      - {ingredient: broccoli, quantity: 250, unit: g, note: small florets}
+      - {ingredient: red-bell-pepper, quantity: 1, unit: piece, note: sliced}
+      - {ingredient: carrot, quantity: 1, unit: piece, note: thin sticks}
+      - {ingredient: garlic, quantity: 2, unit: piece, note: "cloves, sliced"}
+      - {ingredient: fresh-ginger, quantity: 10, unit: g, note: grated}
+      - {ingredient: soy-sauce, quantity: 45, unit: ml}
+      - {ingredient: honey, quantity: 2, unit: tsp}
+    steps:
+      - Start the rice.
+      - Stir-fry the chicken in hot oil for 5–6 minutes until cooked; remove.
+      - Stir-fry broccoli, pepper and carrot for 4 minutes, add garlic and ginger for 1 minute.
+      - Return the chicken, add soy sauce and honey and toss for 1 minute. Serve with the rice.
+    tags: [quick, high-protein, stir-fry, asian]
+
+  - slug: chicken-fajita-wraps
+    name: Chicken fajita wraps
+    description: Spiced chicken strips with peppers and onion, wrapped in tortillas with yogurt and lime.
+    meal_slots: [lunch, dinner]
+    category: poultry_dish
+    servings: 4
+    active_minutes: 20
+    total_minutes: 25
+    ingredients:
+      - {ingredient: chicken-breast, quantity: 500, unit: g, note: strips}
+      - {ingredient: red-bell-pepper, quantity: 1, unit: piece, note: sliced}
+      - {ingredient: yellow-bell-pepper, quantity: 1, unit: piece, note: sliced}
+      - {ingredient: red-onion, quantity: 1, unit: piece, note: sliced}
+      - {ingredient: vegetable-oil, quantity: 15, unit: ml}
+      - {ingredient: smoked-paprika, quantity: 2, unit: tsp}
+      - {ingredient: ground-cumin, quantity: 1, unit: tsp}
+      - {ingredient: salt, quantity: 0.5, unit: tsp}
+      - {ingredient: lime, quantity: 1, unit: piece}
+      - {ingredient: flour-tortilla, quantity: 8, unit: piece}
+      - {ingredient: greek-yogurt, quantity: 150, unit: g, note: to serve}
+    steps:
+      - Toss chicken with paprika, cumin and salt.
+      - Fry peppers and onion in hot oil for 5 minutes; push aside, add chicken and cook 6–7 minutes until done.
+      - Squeeze over the lime. Store the filling separately and warm it before wrapping in tortillas with yogurt.
+    tags: [quick, high-protein, mexican, one-pan]
+
+  - slug: turkey-meatballs-tomato-sauce
+    name: Turkey meatballs in tomato sauce
+    description: Baked turkey meatballs simmered in a tomato and spinach sauce, served with spaghetti.
+    meal_slots: [lunch, dinner]
+    category: poultry_dish
+    servings: 4
+    active_minutes: 25
+    total_minutes: 50
+    ingredients:
+      - {ingredient: turkey-mince, quantity: 500, unit: g}
+      - {ingredient: rolled-oats, quantity: 40, unit: g, note: instead of breadcrumbs}
+      - {ingredient: egg, quantity: 1, unit: piece}
+      - {ingredient: garlic, quantity: 2, unit: piece, note: "cloves, crushed"}
+      - {ingredient: dried-oregano, quantity: 2, unit: tsp}
+      - {ingredient: salt, quantity: 1, unit: tsp}
+      - {ingredient: olive-oil, quantity: 15, unit: ml}
+      - {ingredient: onion, quantity: 1, unit: piece, note: diced}
+      - {ingredient: chopped-tomatoes, quantity: 800, unit: g, note: 2 cans}
+      - {ingredient: baby-spinach, quantity: 100, unit: g}
+      - {ingredient: spaghetti, quantity: 320, unit: g}
+    steps:
+      - Heat the oven to 200 °C. Mix turkey, oats, egg, half the garlic, 1 tsp oregano and half the salt; roll 20 meatballs and bake 15 minutes.
+      - Meanwhile soften the onion in oil for 5 minutes, add the rest of the garlic, oregano, tomatoes and salt and simmer 10 minutes.
+      - Add the meatballs to the sauce and simmer 10 minutes; stir in spinach. Cook the spaghetti to serve.
+    tags: [batch-friendly, freezer-friendly, high-protein, pasta]
+
+  - slug: beef-broccoli-stir-fry
+    name: Beef and broccoli stir-fry
+    description: Strips of beef and broccoli in a ginger-soy sauce over rice.
+    meal_slots: [dinner]
+    category: meat_dish
+    servings: 4
+    active_minutes: 25
+    total_minutes: 30
+    ingredients:
+      - {ingredient: basmati-rice, quantity: 280, unit: g}
+      - {ingredient: beef-steak, quantity: 450, unit: g, note: thin strips}
+      - {ingredient: vegetable-oil, quantity: 15, unit: ml}
+      - {ingredient: broccoli, quantity: 400, unit: g, note: florets}
+      - {ingredient: spring-onion, quantity: 3, unit: piece, note: sliced}
+      - {ingredient: garlic, quantity: 2, unit: piece, note: "cloves, sliced"}
+      - {ingredient: fresh-ginger, quantity: 15, unit: g, note: grated}
+      - {ingredient: soy-sauce, quantity: 45, unit: ml}
+      - {ingredient: honey, quantity: 3, unit: tsp}
+    steps:
+      - Start the rice. Steam or blanch the broccoli for 3 minutes.
+      - Sear the beef in hot oil in two batches, 2 minutes each; remove.
+      - Fry garlic, ginger and spring onion for 1 minute, add broccoli, beef, soy sauce and honey and toss 2 minutes.
+    tags: [quick, high-protein, stir-fry, asian]
+
+  - slug: salmon-potatoes-green-beans
+    name: Baked salmon with potatoes and green beans
+    description: Lemon salmon fillets roasted on a tray with baby potatoes and green beans.
+    meal_slots: [dinner]
+    category: fish_dish
+    servings: 3
+    active_minutes: 10
+    total_minutes: 40
+    ingredients:
+      - {ingredient: baby-potatoes, quantity: 500, unit: g, note: halved}
+      - {ingredient: olive-oil, quantity: 30, unit: ml}
+      - {ingredient: salt, quantity: 1, unit: tsp}
+      - {ingredient: salmon-fillet, quantity: 3, unit: piece}
+      - {ingredient: green-beans, quantity: 300, unit: g, note: trimmed}
+      - {ingredient: lemon, quantity: 1, unit: piece, note: sliced}
+      - {ingredient: black-pepper, quantity: 0.5, unit: tsp}
+    steps:
+      - Heat the oven to 200 °C. Toss potatoes with half the oil and salt and roast 20 minutes.
+      - Add green beans and salmon to the tray, drizzle with the rest of the oil, season and top the salmon with lemon slices.
+      - Roast 12–15 minutes until the salmon flakes.
+    tags: [one-pan, oven, high-protein, omega-3, gluten-free]
+
+  - slug: cod-tomato-pepper-bake
+    name: Cod baked in tomato and pepper sauce
+    description: White fish fillets baked in a paprika tomato and pepper sauce, served with rice.
+    meal_slots: [lunch, dinner]
+    category: fish_dish
+    servings: 3
+    active_minutes: 15
+    total_minutes: 40
+    ingredients:
+      - {ingredient: olive-oil, quantity: 15, unit: ml}
+      - {ingredient: onion, quantity: 1, unit: piece, note: sliced}
+      - {ingredient: red-bell-pepper, quantity: 1, unit: piece, note: sliced}
+      - {ingredient: yellow-bell-pepper, quantity: 1, unit: piece, note: sliced}
+      - {ingredient: garlic, quantity: 2, unit: piece, note: "cloves, sliced"}
+      - {ingredient: smoked-paprika, quantity: 1, unit: tsp}
+      - {ingredient: chopped-tomatoes, quantity: 400, unit: g, note: 1 can}
+      - {ingredient: cod-fillet, quantity: 3, unit: piece}
+      - {ingredient: salt, quantity: 1, unit: tsp}
+      - {ingredient: basmati-rice, quantity: 210, unit: g, note: to serve}
+    steps:
+      - Heat the oven to 200 °C. Fry onion and peppers in oil in an ovenproof pan for 6 minutes; add garlic and paprika.
+      - Add tomatoes and salt and simmer 5 minutes. Cook the rice meanwhile.
+      - Nestle the cod in the sauce and bake 12–15 minutes until it flakes.
+    tags: [one-pan, high-protein, mediterranean, gluten-free]
+
+  - slug: tuna-sweetcorn-pasta-salad
+    name: Tuna and sweetcorn pasta salad
+    description: Pasta with tuna, sweetcorn, cucumber and tomatoes in a lemony yogurt dressing.
+    meal_slots: [lunch]
+    category: fish_dish
+    servings: 4
+    active_minutes: 15
+    total_minutes: 25
+    ingredients:
+      - {ingredient: penne, quantity: 300, unit: g}
+      - {ingredient: canned-tuna, quantity: 280, unit: g, note: "2 cans, drained"}
+      - {ingredient: sweetcorn, quantity: 200, unit: g, note: drained}
+      - {ingredient: cucumber, quantity: 1, unit: piece, note: diced}
+      - {ingredient: cherry-tomatoes, quantity: 200, unit: g, note: halved}
+      - {ingredient: greek-yogurt, quantity: 150, unit: g}
+      - {ingredient: lemon, quantity: 1, unit: piece, note: juiced}
+      - {ingredient: salt, quantity: 0.5, unit: tsp}
+      - {ingredient: black-pepper, quantity: 0.5, unit: tsp}
+    steps:
+      - Cook the pasta, rinse under cold water and drain well.
+      - Mix yogurt, lemon juice, salt and pepper.
+      - Toss pasta with tuna, sweetcorn, cucumber, tomatoes and the dressing. Keep chilled.
+    tags: [meal-prep, lunchbox, high-protein, cold]
+
+  - slug: greek-pasta-salad
+    name: Greek pasta salad
+    description: Pasta with cucumber, tomatoes, red onion, olives and feta in an oregano vinaigrette.
+    meal_slots: [lunch]
+    category: grain_salad
+    servings: 4
+    active_minutes: 15
+    total_minutes: 25
+    ingredients:
+      - {ingredient: penne, quantity: 300, unit: g}
+      - {ingredient: cucumber, quantity: 1, unit: piece, note: diced}
+      - {ingredient: cherry-tomatoes, quantity: 250, unit: g, note: halved}
+      - {ingredient: red-onion, quantity: 0.5, unit: piece, note: finely sliced}
+      - {ingredient: kalamata-olives, quantity: 80, unit: g, note: halved}
+      - {ingredient: feta, quantity: 150, unit: g, note: cubed}
+      - {ingredient: olive-oil, quantity: 45, unit: ml}
+      - {ingredient: red-wine-vinegar, quantity: 15, unit: ml}
+      - {ingredient: dried-oregano, quantity: 1, unit: tsp}
+      - {ingredient: salt, quantity: 0.5, unit: tsp}
+    steps:
+      - Cook the pasta, rinse under cold water and drain well.
+      - Whisk oil, vinegar, oregano and salt.
+      - Toss pasta with the vegetables, olives, feta and dressing. Keep chilled.
+    tags: [meal-prep, lunchbox, vegetarian, cold, mediterranean]
+
+  - slug: quinoa-roasted-vegetable-bowl
+    name: Quinoa bowl with roasted vegetables and chickpeas
+    description: Quinoa with roasted courgette, pepper, red onion and chickpeas, dressed with lemon and olive oil.
+    meal_slots: [lunch, dinner]
+    category: grain_salad
+    servings: 4
+    active_minutes: 15
+    total_minutes: 40
+    ingredients:
+      - {ingredient: quinoa, quantity: 200, unit: g, note: rinsed}
+      - {ingredient: courgette, quantity: 1, unit: piece, note: chunks}
+      - {ingredient: red-bell-pepper, quantity: 1, unit: piece, note: chunks}
+      - {ingredient: red-onion, quantity: 1, unit: piece, note: wedges}
+      - {ingredient: chickpeas, quantity: 240, unit: g, note: drained}
+      - {ingredient: olive-oil, quantity: 45, unit: ml}
+      - {ingredient: ground-cumin, quantity: 1, unit: tsp}
+      - {ingredient: lemon, quantity: 1, unit: piece, note: juiced}
+      - {ingredient: feta, quantity: 100, unit: g, note: crumbled}
+      - {ingredient: salt, quantity: 1, unit: tsp}
+    steps:
+      - Heat the oven to 210 °C. Toss vegetables and chickpeas with 30 ml oil, cumin and salt; roast 25 minutes.
+      - Meanwhile simmer the quinoa in 400 ml salted water for 15 minutes; drain and cool slightly.
+      - Mix quinoa and vegetables with lemon juice and the remaining oil; top with feta.
+    tags: [meal-prep, lunchbox, vegetarian, gluten-free, warm-or-cold]
+
+  - slug: peanut-noodle-salad
+    name: Peanut noodle salad with crunchy vegetables
+    description: Noodles with red cabbage, carrot, cucumber and edamame in a peanut-lime dressing.
+    meal_slots: [lunch, dinner]
+    category: grain_salad
+    servings: 4
+    active_minutes: 20
+    total_minutes: 25
+    ingredients:
+      - {ingredient: egg-noodles, quantity: 250, unit: g}
+      - {ingredient: edamame, quantity: 150, unit: g, note: "frozen, shelled"}
+      - {ingredient: red-cabbage, quantity: 200, unit: g, note: finely shredded}
+      - {ingredient: carrot, quantity: 2, unit: piece, note: grated}
+      - {ingredient: cucumber, quantity: 0.5, unit: piece, note: thin sticks}
+      - {ingredient: spring-onion, quantity: 3, unit: piece, note: sliced}
+      - {ingredient: peanut-butter, quantity: 60, unit: g}
+      - {ingredient: soy-sauce, quantity: 30, unit: ml}
+      - {ingredient: lime, quantity: 1, unit: piece, note: juiced}
+      - {ingredient: honey, quantity: 2, unit: tsp}
+    steps:
+      - Cook the noodles, adding the edamame for the last 3 minutes; rinse under cold water and drain.
+      - Whisk peanut butter, soy sauce, lime juice, honey and about 50 ml warm water into a pourable dressing.
+      - Toss noodles and edamame with the vegetables and dressing. Keep chilled.
+    tags: [meal-prep, lunchbox, vegetarian, cold, asian]
+
+  - slug: chickpea-feta-leafy-salad
+    name: Leafy salad with chickpeas, feta and cucumber
+    description: Mixed salad leaves with chickpeas, cucumber, tomatoes and feta in a lemon dressing; dress just before eating.
+    meal_slots: [lunch]
+    category: leafy_salad
+    servings: 2
+    active_minutes: 10
+    total_minutes: 10
+    ingredients:
+      - {ingredient: mixed-salad-leaves, quantity: 120, unit: g}
+      - {ingredient: chickpeas, quantity: 240, unit: g, note: drained}
+      - {ingredient: cucumber, quantity: 0.5, unit: piece, note: sliced}
+      - {ingredient: cherry-tomatoes, quantity: 150, unit: g, note: halved}
+      - {ingredient: feta, quantity: 100, unit: g, note: crumbled}
+      - {ingredient: olive-oil, quantity: 30, unit: ml}
+      - {ingredient: lemon, quantity: 0.5, unit: piece, note: juiced}
+      - {ingredient: salt, quantity: 0.25, unit: tsp}
+    steps:
+      - Whisk olive oil, lemon juice and salt.
+      - Toss leaves, chickpeas, cucumber and tomatoes, top with feta and dress just before eating.
+    tags: [quick, no-cook, vegetarian, fresh]

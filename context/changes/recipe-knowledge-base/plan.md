@@ -407,27 +407,27 @@ Greenfield — no existing data. The database is rebuildable from `data/recipes/
 
 #### Automated
 
-- [x] 3.1 Migration applies cleanly: `uv run alembic upgrade head`
-- [x] 3.2 Unit tests pass: `uv run pytest -m "not integration"`
-- [x] 3.3 Integration tests pass (including real-model test): `uv run pytest -m integration`
-- [x] 3.4 Type checking and lint pass: `uv run mypy src && uv run ruff check`
+- [x] 3.1 Migration applies cleanly: `uv run alembic upgrade head` — dddda93
+- [x] 3.2 Unit tests pass: `uv run pytest -m "not integration"` — dddda93
+- [x] 3.3 Integration tests pass (including real-model test): `uv run pytest -m integration` — dddda93
+- [x] 3.4 Type checking and lint pass: `uv run mypy src && uv run ruff check` — dddda93
 
 #### Manual
 
-- [x] 3.5 `uv run meal-prep recipes search "something sweet for breakfast"` on fixtures returns sensible ranking with scores
-- [x] 3.6 Re-running seed after editing one fixture description reports exactly 1 embedded
+- [x] 3.5 `uv run meal-prep recipes search "something sweet for breakfast"` on fixtures returns sensible ranking with scores — dddda93
+- [x] 3.6 Re-running seed after editing one fixture description reports exactly 1 embedded — dddda93
 
 ### Phase 4: Seed corpus of ~30 reviewed recipes
 
 #### Automated
 
-- [ ] 4.1 Corpus validates: `uv run meal-prep recipes validate`
-- [ ] 4.2 Corpus tests pass: `uv run pytest tests/recipes/test_corpus.py`
-- [ ] 4.3 Corpus seeds: `uv run meal-prep recipes seed` reports ~30 inserted and 0 errors
-- [ ] 4.4 Full suite passes: `uv run pytest && uv run mypy src && uv run ruff check`
+- [x] 4.1 Corpus validates: `uv run meal-prep recipes validate`
+- [x] 4.2 Corpus tests pass: `uv run pytest tests/recipes/test_corpus.py`
+- [x] 4.3 Corpus seeds: `uv run meal-prep recipes seed` reports ~30 inserted and 0 errors
+- [x] 4.4 Full suite passes: `uv run pytest && uv run mypy src && uv run ruff check`
 
 #### Manual
 
-- [ ] 4.5 User has reviewed every recipe (times realistic, quantities plausible, category honest) and would actually cook them
-- [ ] 4.6 Smoke queries return sensible results: `search "quick vegetable dinner" --slot dinner --min-fridge-days 3`, `search --slot breakfast --freezable`, `search "chicken" --veg`
-- [ ] 4.7 `recipe.schema.json` and the drafting prompt are committed and usable for adding a recipe later
+- [x] 4.5 User has reviewed every recipe (times realistic, quantities plausible, category honest) and would actually cook them
+- [x] 4.6 Smoke queries return sensible results: `search "quick vegetable dinner" --slot dinner --min-fridge-days 3`, `search --slot breakfast --freezable`, `search "chicken" --veg`
+- [x] 4.7 `recipe.schema.json` and the drafting prompt are committed and usable for adding a recipe later

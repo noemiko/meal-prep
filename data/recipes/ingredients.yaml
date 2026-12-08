@@ -1,16 +1,105 @@
-# Ingredient vocabulary. Starter set; the full vocabulary arrives with the reviewed corpus.
+# Ingredient vocabulary. Every recipe ingredient line refers to one of these slugs.
+#
+# base_unit       = the unit recipe lines use (g, ml, tsp or piece).
+# grams_per_piece = set for countable items so lines may also use `piece`.
+# pantry_staple   = assumed to be at home (salt, oils, spices, sauces).
+# Garlic and ginger are classed as spice_herb so they alone do not make a recipe count as having vegetables.
 ingredients:
+  # grains, starches, bread
   - {slug: rolled-oats, name: rolled oats, category: grain, base_unit: g}
+  - {slug: basmati-rice, name: basmati rice, category: grain, base_unit: g}
+  - {slug: quinoa, name: quinoa, category: grain, base_unit: g}
+  - {slug: spaghetti, name: spaghetti, category: grain, base_unit: g}
+  - {slug: penne, name: penne pasta, category: grain, base_unit: g}
+  - {slug: small-pasta, name: small soup pasta, category: grain, base_unit: g}
+  - {slug: egg-noodles, name: egg noodles, category: grain, base_unit: g}
+  - {slug: plain-flour, name: plain flour, category: grain, base_unit: g, pantry_staple: true}
+  - {slug: wholemeal-bread, name: wholemeal bread, category: grain, base_unit: g, grams_per_piece: 40}
+  - {slug: flour-tortilla, name: flour tortilla, category: grain, base_unit: g, grams_per_piece: 60}
+  - {slug: baby-potatoes, name: baby potatoes, category: starch, base_unit: g}
+
+  # dairy and eggs
   - {slug: milk, name: milk, category: dairy, base_unit: ml}
-  - {slug: chia-seeds, name: chia seeds, category: nut_seed, base_unit: g}
-  - {slug: banana, name: banana, category: fruit, base_unit: g, grams_per_piece: 120}
-  - {slug: red-lentils, name: red lentils, category: legume, base_unit: g}
-  - {slug: onion, name: onion, category: vegetable, base_unit: g, grams_per_piece: 150}
-  - {slug: carrot, name: carrot, category: vegetable, base_unit: g, grams_per_piece: 80}
-  - {slug: vegetable-stock, name: vegetable stock, category: condiment, base_unit: ml}
-  - {slug: olive-oil, name: olive oil, category: oil_fat, base_unit: ml, pantry_staple: true}
-  - {slug: ground-cumin, name: ground cumin, category: spice_herb, base_unit: tsp, pantry_staple: true}
-  - {slug: salt, name: salt, category: spice_herb, base_unit: tsp, pantry_staple: true}
   - {slug: greek-yogurt, name: Greek yogurt, category: dairy, base_unit: g}
-  - {slug: honey, name: honey, category: condiment, base_unit: tsp}
+  - {slug: cottage-cheese, name: cottage cheese, category: dairy, base_unit: g}
+  - {slug: feta, name: feta cheese, category: dairy, base_unit: g}
+  - {slug: cheddar, name: cheddar cheese, category: dairy, base_unit: g}
+  - {slug: mozzarella, name: mozzarella, category: dairy, base_unit: g, grams_per_piece: 125}
+  - {slug: egg, name: egg, category: egg, base_unit: g, grams_per_piece: 55}
+
+  # meat, poultry, fish
+  - {slug: chicken-breast, name: chicken breast, category: poultry, base_unit: g}
+  - {slug: chicken-thighs, name: chicken thighs (boneless), category: poultry, base_unit: g}
+  - {slug: turkey-mince, name: turkey mince, category: poultry, base_unit: g}
+  - {slug: beef-mince, name: beef mince, category: meat, base_unit: g}
+  - {slug: beef-steak, name: beef steak (rump or sirloin), category: meat, base_unit: g}
+  - {slug: salmon-fillet, name: salmon fillet, category: fish, base_unit: g, grams_per_piece: 130}
+  - {slug: cod-fillet, name: cod fillet, category: fish, base_unit: g, grams_per_piece: 140}
+  - {slug: canned-tuna, name: canned tuna (drained), category: fish, base_unit: g}
+
+  # legumes
+  - {slug: red-lentils, name: red lentils, category: legume, base_unit: g}
+  - {slug: chickpeas, name: "chickpeas (canned, drained)", category: legume, base_unit: g}
+  - {slug: black-beans, name: "black beans (canned, drained)", category: legume, base_unit: g}
+  - {slug: kidney-beans, name: "kidney beans (canned, drained)", category: legume, base_unit: g}
+  - {slug: cannellini-beans, name: "cannellini beans (canned, drained)", category: legume, base_unit: g}
+  - {slug: edamame, name: "edamame beans (frozen, shelled)", category: legume, base_unit: g}
+
+  # vegetables
+  - {slug: onion, name: onion, category: vegetable, base_unit: g, grams_per_piece: 150}
+  - {slug: red-onion, name: red onion, category: vegetable, base_unit: g, grams_per_piece: 150}
+  - {slug: spring-onion, name: spring onion, category: vegetable, base_unit: g, grams_per_piece: 15}
+  - {slug: carrot, name: carrot, category: vegetable, base_unit: g, grams_per_piece: 80}
+  - {slug: celery, name: celery stick, category: vegetable, base_unit: g, grams_per_piece: 40}
+  - {slug: courgette, name: courgette, category: vegetable, base_unit: g, grams_per_piece: 200}
+  - {slug: red-bell-pepper, name: red bell pepper, category: vegetable, base_unit: g, grams_per_piece: 160}
+  - {slug: yellow-bell-pepper, name: yellow bell pepper, category: vegetable, base_unit: g, grams_per_piece: 160}
+  - {slug: broccoli, name: broccoli, category: vegetable, base_unit: g}
+  - {slug: green-beans, name: green beans, category: vegetable, base_unit: g}
+  - {slug: baby-spinach, name: baby spinach, category: vegetable, base_unit: g}
+  - {slug: mixed-salad-leaves, name: mixed salad leaves, category: vegetable, base_unit: g}
+  - {slug: red-cabbage, name: red cabbage, category: vegetable, base_unit: g}
+  - {slug: mushrooms, name: mushrooms, category: vegetable, base_unit: g}
+  - {slug: cucumber, name: cucumber, category: vegetable, base_unit: g, grams_per_piece: 300}
+  - {slug: cherry-tomatoes, name: cherry tomatoes, category: vegetable, base_unit: g}
+  - {slug: chopped-tomatoes, name: chopped tomatoes (canned), category: vegetable, base_unit: g}
+  - {slug: sweetcorn, name: "sweetcorn (canned, drained)", category: vegetable, base_unit: g}
+  - {slug: sweet-potato, name: sweet potato, category: vegetable, base_unit: g, grams_per_piece: 250}
+  - {slug: butternut-squash, name: butternut squash, category: vegetable, base_unit: g}
+
+  # fruit
+  - {slug: banana, name: banana, category: fruit, base_unit: g, grams_per_piece: 120}
+  - {slug: blueberries, name: blueberries, category: fruit, base_unit: g}
+  - {slug: frozen-mixed-berries, name: frozen mixed berries, category: fruit, base_unit: g}
+  - {slug: lemon, name: lemon, category: fruit, base_unit: g, grams_per_piece: 100}
+  - {slug: lime, name: lime, category: fruit, base_unit: g, grams_per_piece: 70}
+
+  # nuts and seeds
+  - {slug: chia-seeds, name: chia seeds, category: nut_seed, base_unit: g}
   - {slug: walnuts, name: walnuts, category: nut_seed, base_unit: g}
+  - {slug: peanut-butter, name: peanut butter, category: nut_seed, base_unit: g}
+
+  # oils and fats
+  - {slug: olive-oil, name: olive oil, category: oil_fat, base_unit: ml, pantry_staple: true}
+  - {slug: vegetable-oil, name: vegetable oil, category: oil_fat, base_unit: ml, pantry_staple: true}
+
+  # spices, herbs, aromatics
+  - {slug: salt, name: salt, category: spice_herb, base_unit: tsp, pantry_staple: true}
+  - {slug: black-pepper, name: ground black pepper, category: spice_herb, base_unit: tsp, pantry_staple: true}
+  - {slug: ground-cumin, name: ground cumin, category: spice_herb, base_unit: tsp, pantry_staple: true}
+  - {slug: ground-cinnamon, name: ground cinnamon, category: spice_herb, base_unit: tsp, pantry_staple: true}
+  - {slug: smoked-paprika, name: smoked paprika, category: spice_herb, base_unit: tsp, pantry_staple: true}
+  - {slug: chili-powder, name: chili powder, category: spice_herb, base_unit: tsp, pantry_staple: true}
+  - {slug: curry-powder, name: curry powder, category: spice_herb, base_unit: tsp, pantry_staple: true}
+  - {slug: dried-oregano, name: dried oregano, category: spice_herb, base_unit: tsp, pantry_staple: true}
+  - {slug: garlic, name: garlic clove, category: spice_herb, base_unit: g, grams_per_piece: 5}
+  - {slug: fresh-ginger, name: fresh ginger, category: spice_herb, base_unit: g}
+
+  # condiments, sauces, stocks, other
+  - {slug: vegetable-stock, name: vegetable stock, category: condiment, base_unit: ml}
+  - {slug: coconut-milk, name: coconut milk (canned), category: condiment, base_unit: ml}
+  - {slug: soy-sauce, name: soy sauce, category: condiment, base_unit: ml, pantry_staple: true}
+  - {slug: red-wine-vinegar, name: red wine vinegar, category: condiment, base_unit: ml, pantry_staple: true}
+  - {slug: honey, name: honey, category: condiment, base_unit: tsp}
+  - {slug: kalamata-olives, name: kalamata olives (pitted), category: condiment, base_unit: g}
+  - {slug: baking-powder, name: baking powder, category: other, base_unit: tsp, pantry_staple: true}

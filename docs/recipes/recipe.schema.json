@@ -1,0 +1,181 @@
+{
+  "$defs": {
+    "MealSlot": {
+      "enum": [
+        "breakfast",
+        "lunch",
+        "dinner"
+      ],
+      "title": "MealSlot",
+      "type": "string"
+    },
+    "Recipe": {
+      "additionalProperties": false,
+      "properties": {
+        "slug": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "title": "Slug",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "meal_slots": {
+          "items": {
+            "$ref": "#/$defs/MealSlot"
+          },
+          "minItems": 1,
+          "title": "Meal Slots",
+          "type": "array"
+        },
+        "category": {
+          "$ref": "#/$defs/RecipeCategory"
+        },
+        "servings": {
+          "minimum": 1,
+          "title": "Servings",
+          "type": "integer"
+        },
+        "active_minutes": {
+          "description": "Hands-on minutes.",
+          "maximum": 30,
+          "minimum": 1,
+          "title": "Active Minutes",
+          "type": "integer"
+        },
+        "total_minutes": {
+          "description": "Active plus passive minutes (soaking, simmering, baking).",
+          "minimum": 1,
+          "title": "Total Minutes",
+          "type": "integer"
+        },
+        "ingredients": {
+          "items": {
+            "$ref": "#/$defs/RecipeIngredient"
+          },
+          "minItems": 1,
+          "title": "Ingredients",
+          "type": "array"
+        },
+        "steps": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Steps",
+          "type": "array"
+        },
+        "tags": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Tags",
+          "type": "array"
+        }
+      },
+      "required": [
+        "slug",
+        "name",
+        "description",
+        "meal_slots",
+        "category",
+        "servings",
+        "active_minutes",
+        "total_minutes",
+        "ingredients",
+        "steps"
+      ],
+      "title": "Recipe",
+      "type": "object"
+    },
+    "RecipeCategory": {
+      "description": "Keys of the keeping rule table (``data/recipes/keeping_rules.yaml``).",
+      "enum": [
+        "poultry_dish",
+        "meat_dish",
+        "fish_dish",
+        "vegetarian_cooked",
+        "soup_stew",
+        "grain_salad",
+        "leafy_salad",
+        "egg_dish",
+        "overnight_breakfast",
+        "baked_breakfast",
+        "no_cook_assembly"
+      ],
+      "title": "RecipeCategory",
+      "type": "string"
+    },
+    "RecipeIngredient": {
+      "additionalProperties": false,
+      "properties": {
+        "ingredient": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "title": "Ingredient",
+          "type": "string"
+        },
+        "quantity": {
+          "exclusiveMinimum": 0,
+          "title": "Quantity",
+          "type": "number"
+        },
+        "unit": {
+          "$ref": "#/$defs/Unit"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        }
+      },
+      "required": [
+        "ingredient",
+        "quantity",
+        "unit"
+      ],
+      "title": "RecipeIngredient",
+      "type": "object"
+    },
+    "Unit": {
+      "enum": [
+        "g",
+        "ml",
+        "piece",
+        "tsp"
+      ],
+      "title": "Unit",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Root shape of ``recipes.yaml``; its JSON Schema is exported for drafting.",
+  "properties": {
+    "recipes": {
+      "items": {
+        "$ref": "#/$defs/Recipe"
+      },
+      "title": "Recipes",
+      "type": "array"
+    }
+  },
+  "required": [
+    "recipes"
+  ],
+  "title": "RecipeFile",
+  "type": "object"
+}
