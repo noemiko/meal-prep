@@ -1,23 +1,32 @@
 """Command-line entry point: ``meal-prep``."""
 
 import argparse
+import dataclasses
 import json
 import sys
 from collections.abc import Sequence
 from pathlib import Path
 
+import anthropic
 from pydantic import ValidationError
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
 from meal_prep.agent import (
     CatalogSource,
+    DbSource,
     FakePlanLLM,
+    GenerationResult,
+    PlanLLM,
     ProgressEvent,
+    RecipeSource,
     candidates_by_slot,
     canned_draft,
     generate_plan,
 )
+from meal_prep.agent.anthropic_llm import AnthropicPlanLLM
+from meal_prep.agent.evaluate import DaysStats, parse_days, run_eval
+from meal_prep.config import Settings, get_settings
 from meal_prep.plans import MAX_PLAN_DAYS, MealPlan, check_plan
 from meal_prep.recipes import (
     DEFAULT_DATA_DIR,
@@ -177,26 +186,52 @@ def _plan_table(plan: MealPlan) -> str:
     )
 
 
-def _generate_plan(args: argparse.Namespace) -> int:
-    if not args.fake:
-        print("real model not configured yet — use --fake", file=sys.stderr)
-        return 1
-    data_dir: Path = args.data_dir
+def _real_llm(settings: Settings) -> PlanLLM:
+    """The Claude-backed model; tests replace this factory to stay offline."""
+    key = settings.ANTHROPIC_API_KEY
+    client = anthropic.Anthropic(api_key=key.get_secret_value()) if key else None
+    return AnthropicPlanLLM(model=settings.PLAN_MODEL, effort=settings.PLAN_EFFORT, client=client)
+
+
+def _catalog_source(data_dir: Path) -> CatalogSource | None:
     try:
-        source = CatalogSource(data_dir)
+        return CatalogSource(data_dir)
     except CatalogError as exc:
         _report_catalog_errors(data_dir, exc)
-        return 1
-    try:
-        draft = canned_draft(args.days, candidates_by_slot(source))
-    except ValueError as exc:
-        print(f"{data_dir}: cannot build a fake plan: {exc}", file=sys.stderr)
-        return 1
+        return None
 
+
+def _generate_plan(args: argparse.Namespace) -> int:
+    settings = get_settings()
+    if args.fake:
+        data_dir: Path = args.data_dir or DEFAULT_DATA_DIR
+        source = _catalog_source(data_dir)
+        if source is None:
+            return 1
+        try:
+            draft = canned_draft(args.days, candidates_by_slot(source))
+        except ValueError as exc:
+            print(f"{data_dir}: cannot build a fake plan: {exc}", file=sys.stderr)
+            return 1
+        return _run_generation(args.days, source, FakePlanLLM([draft]), settings)
+
+    llm = _real_llm(settings)
+    if args.data_dir is not None:
+        source = _catalog_source(args.data_dir)
+        return 1 if source is None else _run_generation(args.days, source, llm, settings)
+    try:
+        with Session(make_engine()) as session:
+            return _run_generation(args.days, DbSource(session), llm, settings)
+    except OperationalError as exc:
+        return _database_error(exc)
+
+
+def _run_generation(days: int, source: RecipeSource, llm: PlanLLM, settings: Settings) -> int:
     result = generate_plan(
-        args.days,
+        days,
         source,
-        FakePlanLLM([draft]),
+        llm,
+        max_repairs=settings.PLAN_MAX_REPAIRS,
         on_progress=lambda event: print(_progress_line(event), flush=True),
     )
     if result.plan is None:
@@ -206,7 +241,83 @@ def _generate_plan(args: argparse.Namespace) -> int:
         return 1
     print()
     print(_plan_table(result.plan))
+    print(f"\n{result.attempts} model call(s), {result.seconds:.1f} s")
     return 0
+
+
+def _eval_line(days: int, run: int, result: GenerationResult) -> str:
+    outcome = "valid" if result.plan is not None else f"failed ({len(result.problems)} problem(s))"
+    repairs = max(result.attempts - 1, 0)
+    return f"N={days} run {run}: {outcome}, {repairs} repair(s), {result.seconds:.1f} s"
+
+
+def _eval_table(stats: Sequence[DaysStats]) -> str:
+    def money(value: float | None) -> str:
+        return "n/a" if value is None else f"${value:.4f}"
+
+    rows = [
+        ["N", "pass", "repairs", "p50 s", "max s", "tokens in/out/cached", "cost", "cost/run"],
+        *(
+            [
+                str(s.days),
+                f"{s.passed}/{s.runs} ({s.pass_rate:.0%})",
+                f"{s.mean_repairs:.2f}",
+                f"{s.p50_seconds:.1f}",
+                f"{s.max_seconds:.1f}",
+                f"{s.input_tokens + s.cache_write_tokens}/{s.output_tokens}/{s.cache_read_tokens}",
+                money(s.cost_usd),
+                money(s.cost_per_run_usd),
+            ]
+            for s in stats
+        ),
+    ]
+    widths = [max(len(row[col]) for row in rows) for col in range(len(rows[0]))]
+    return "\n".join(
+        "  ".join(cell.ljust(width) for cell, width in zip(row, widths, strict=True)).rstrip()
+        for row in rows
+    )
+
+
+def _eval(args: argparse.Namespace) -> int:
+    try:
+        days = parse_days(args.days)
+    except ValueError as exc:
+        print(exc, file=sys.stderr)
+        return 1
+    settings = get_settings()
+    source = _catalog_source(args.data_dir)
+    if source is None:
+        return 1
+    stats = run_eval(
+        days,
+        args.runs,
+        source,
+        lambda: _real_llm(settings),
+        max_repairs=settings.PLAN_MAX_REPAIRS,
+        on_result=lambda n, run, result: print(_eval_line(n, run, result), flush=True),
+    )
+    print()
+    print(f"model {settings.PLAN_MODEL}, effort {settings.PLAN_EFFORT} (costs are approximate)")
+    print(_eval_table(stats))
+    if args.json is not None:
+        report = {
+            "model": settings.PLAN_MODEL,
+            "effort": settings.PLAN_EFFORT,
+            "max_repairs": settings.PLAN_MAX_REPAIRS,
+            "runs": args.runs,
+            "cost_note": "approximate, from list prices in meal_prep.agent.evaluate.PRICES",
+            "by_days": [dataclasses.asdict(s) for s in stats],
+        }
+        args.json.write_text(json.dumps(report, indent=2) + "\n")
+        print(f"wrote {args.json}")
+    return 0
+
+
+def _positive_int(value: str) -> int:
+    number = int(value)
+    if number < 1:
+        raise argparse.ArgumentTypeError("must be at least 1")
+    return number
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -278,13 +389,34 @@ def build_parser() -> argparse.ArgumentParser:
     generate.add_argument(
         "--data-dir",
         type=Path,
-        default=DEFAULT_DATA_DIR,
-        help=f"directory with the recipe YAML files (default: {DEFAULT_DATA_DIR})",
+        help="take recipes from this YAML catalog instead of the database "
+        f"(--fake always uses a catalog, default: {DEFAULT_DATA_DIR})",
     )
     generate.add_argument(
         "--fake", action="store_true", help="use a canned draft instead of the real model"
     )
     generate.set_defaults(handler=_generate_plan)
+
+    evaluate = plan_commands.add_parser(
+        "eval", help="measure real generations: pass rate, repairs, latency, cost"
+    )
+    evaluate.add_argument(
+        "--days",
+        default=f"1-{MAX_PLAN_DAYS}",
+        metavar="SPEC",
+        help=f"plan lengths to try: N, A-B or a comma list (default: 1-{MAX_PLAN_DAYS})",
+    )
+    evaluate.add_argument(
+        "--runs", type=_positive_int, default=3, help="generations per plan length (default: 3)"
+    )
+    evaluate.add_argument("--json", type=Path, metavar="PATH", help="also write results as JSON")
+    evaluate.add_argument(
+        "--data-dir",
+        type=Path,
+        default=DEFAULT_DATA_DIR,
+        help=f"directory with the recipe YAML files (default: {DEFAULT_DATA_DIR})",
+    )
+    evaluate.set_defaults(handler=_eval)
 
     return parser
 

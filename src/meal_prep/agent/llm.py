@@ -31,10 +31,13 @@ class PlanDraft(_Model):
 
 
 class LLMUsage(_Model):
+    """Tokens of one model call; ``input_tokens`` excludes cache reads and cache writes."""
+
     input_tokens: int
     output_tokens: int
     cache_read_tokens: int
     model: str
+    cache_write_tokens: int = 0
 
 
 @dataclass(frozen=True)
@@ -47,8 +50,22 @@ class DraftRequest:
     problems: list[str] = field(default_factory=list)
 
 
+class PlanLLMError(Exception):
+    """The model gave no usable draft (refusal, cut off, API error).
+
+    The graph turns it into a failed generation whose problem is ``str(error)``;
+    ``usage`` carries the tokens the failed call still consumed, when known.
+    """
+
+    def __init__(self, message: str, usage: LLMUsage | None = None) -> None:
+        super().__init__(message)
+        self.usage = usage
+
+
 class PlanLLM(Protocol):
-    def draft(self, request: DraftRequest) -> tuple[PlanDraft, LLMUsage]: ...
+    def draft(self, request: DraftRequest) -> tuple[PlanDraft, LLMUsage]:
+        """Return a draft for ``request``; raise ``PlanLLMError`` when there is none."""
+        ...
 
 
 FAKE_USAGE = LLMUsage(input_tokens=0, output_tokens=0, cache_read_tokens=0, model="fake")

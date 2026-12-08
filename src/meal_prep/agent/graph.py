@@ -3,7 +3,8 @@
 ``load_candidates → draft → check → (repair → check)×≤max_repairs → done | failed``.
 A draft is valid when it builds a ``MealPlan`` (shape) and ``check_plan`` finds no
 violations; shape errors and violations are both fed back to the model as problems.
-Every node emits one :class:`ProgressEvent` when it starts.
+A model call that raises ``PlanLLMError`` ends the run as failed, with the error as
+its problem. Every node emits one :class:`ProgressEvent` when it starts.
 """
 
 import time
@@ -15,7 +16,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 from pydantic import ValidationError
 
-from meal_prep.agent.llm import DraftRequest, LLMUsage, PlanDraft, PlanLLM
+from meal_prep.agent.llm import DraftRequest, LLMUsage, PlanDraft, PlanLLM, PlanLLMError
 from meal_prep.agent.sources import RecipeSource, candidates_by_slot
 from meal_prep.plans import MealPlan, check_plan
 from meal_prep.recipes import MealSlot, ResolvedRecipe
@@ -56,6 +57,7 @@ class _State(TypedDict, total=False):
     problems: list[str]
     attempts: int
     usage: list[LLMUsage]
+    llm_failed: bool
 
 
 def generate_plan(
@@ -148,12 +150,22 @@ def _build_graph(
         return {}
 
     def _call(state: _State, request: DraftRequest) -> _State:
-        result, usage = llm.draft(request)
-        return {
-            "draft": result,
-            "attempts": state["attempts"] + 1,
-            "usage": [*state["usage"], usage],
-        }
+        attempts = state["attempts"] + 1
+        try:
+            result, usage = llm.draft(request)
+        except PlanLLMError as exc:
+            spent = [exc.usage] if exc.usage is not None else []
+            return {
+                "plan": None,
+                "problems": [f"model error: {exc}"],
+                "attempts": attempts,
+                "usage": [*state["usage"], *spent],
+                "llm_failed": True,
+            }
+        return {"draft": result, "attempts": attempts, "usage": [*state["usage"], usage]}
+
+    def after_call(state: _State) -> Literal["check", "failed"]:
+        return "failed" if state.get("llm_failed") else "check"
 
     def route(state: _State) -> Literal["done", "repair", "failed"]:
         if not state["problems"]:
@@ -171,9 +183,9 @@ def _build_graph(
     graph.add_node("failed", failed)
     graph.add_edge(START, "load_candidates")
     graph.add_edge("load_candidates", "draft")
-    graph.add_edge("draft", "check")
+    graph.add_conditional_edges("draft", after_call)
     graph.add_conditional_edges("check", route)
-    graph.add_edge("repair", "check")
+    graph.add_conditional_edges("repair", after_call)
     graph.add_edge("done", END)
     graph.add_edge("failed", END)
     return graph.compile()

@@ -15,6 +15,7 @@ from meal_prep.agent.llm import (
     LLMUsage,
     PlanDraft,
     PlanLLM,
+    PlanLLMError,
     canned_draft,
 )
 from meal_prep.agent.sources import CatalogSource, DbSource, RecipeSource, candidates_by_slot
@@ -30,6 +31,7 @@ __all__ = [
     "LLMUsage",
     "PlanDraft",
     "PlanLLM",
+    "PlanLLMError",
     "ProgressEvent",
     "ProgressStep",
     "RecipeSource",

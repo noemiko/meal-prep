@@ -13,3 +13,6 @@ wheels/
 
 # Local environment (copy from .env.example)
 .env
+
+# plans eval output (CI uploads it as an artifact)
+eval.json

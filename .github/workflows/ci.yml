@@ -76,5 +76,5 @@ jobs:
       - name: Migrate database
         run: uv run alembic upgrade head
 
-      - name: Tests
-        run: uv run pytest
+      - name: Tests (no real Claude API calls)
+        run: uv run pytest -m "not llm"

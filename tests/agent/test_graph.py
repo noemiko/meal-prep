@@ -5,13 +5,17 @@ import pytest
 from meal_prep.agent import (
     CatalogSource,
     DraftMeal,
+    DraftRequest,
     FakePlanLLM,
+    LLMUsage,
     PlanDraft,
+    PlanLLMError,
     ProgressEvent,
     candidates_by_slot,
     canned_draft,
     generate_plan,
 )
+from meal_prep.agent.llm import FAKE_USAGE
 from meal_prep.plans import MAX_PLAN_DAYS, check_plan
 from meal_prep.recipes import MealSlot
 
@@ -135,3 +139,29 @@ def test_canned_draft_valid_for_corpus(days: int) -> None:
     assert result.problems == []
     assert result.plan is not None
     assert check_plan(result.plan, {r.slug: r for r in corpus.recipes}) == []
+
+
+class _FailingLLM:
+    """Raises ``PlanLLMError`` on the call numbered ``fail_on`` (1-based), else drafts VIOLATING."""
+
+    def __init__(self, fail_on: int) -> None:
+        self.fail_on = fail_on
+        self.calls = 0
+
+    def draft(self, request: DraftRequest) -> tuple[PlanDraft, LLMUsage]:
+        self.calls += 1
+        if self.calls == self.fail_on:
+            raise PlanLLMError("Claude declined to draft the plan", usage=FAKE_USAGE)
+        return VIOLATING, FAKE_USAGE
+
+
+@pytest.mark.parametrize("fail_on", [1, 2])
+def test_llm_error_fails_generation(source: CatalogSource, fail_on: int) -> None:
+    events: list[ProgressEvent] = []
+    llm = _FailingLLM(fail_on)
+    result = generate_plan(DAYS, source, llm, on_progress=events.append)
+    assert result.plan is None
+    assert result.problems == ["model error: Claude declined to draft the plan"]
+    assert result.attempts == fail_on and llm.calls == fail_on
+    assert len(result.usage) == fail_on
+    assert events[-1] == ProgressEvent("failed", fail_on - 1, 1)

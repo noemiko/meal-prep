@@ -293,29 +293,29 @@ No data migration. The `checks` job switches from `pytest` to `pytest -m "not ll
 
 #### Automated
 
-- [x] 1.1 Unit tests pass: `uv run pytest -m "not integration"`
-- [x] 1.2 Type checking passes: `uv run mypy src`
-- [x] 1.3 Lint and format pass: `uv run ruff check && uv run ruff format --check`
-- [x] 1.4 Example week still valid with the new rule: `uv run meal-prep plans check examples/plans/valid_week.json`
-- [x] 1.5 Fake generation runs end to end: `uv run meal-prep plans generate --days 7 --fake`
+- [x] 1.1 Unit tests pass: `uv run pytest -m "not integration"` — c606a9d
+- [x] 1.2 Type checking passes: `uv run mypy src` — c606a9d
+- [x] 1.3 Lint and format pass: `uv run ruff check && uv run ruff format --check` — c606a9d
+- [x] 1.4 Example week still valid with the new rule: `uv run meal-prep plans check examples/plans/valid_week.json` — c606a9d
+- [x] 1.5 Fake generation runs end to end: `uv run meal-prep plans generate --days 7 --fake` — c606a9d
 
 #### Manual
 
-- [x] 1.6 Work is on branch `generate-multi-day-plan` (not `main`)
-- [x] 1.7 Progress lines from `plans generate --fake` read as a sensible sequence of steps
+- [x] 1.6 Work is on branch `generate-multi-day-plan` (not `main`) — c606a9d
+- [x] 1.7 Progress lines from `plans generate --fake` read as a sensible sequence of steps — c606a9d
 
 ### Phase 2: Claude integration and eval
 
 #### Automated
 
-- [ ] 2.1 Unit tests pass: `uv run pytest -m "not integration and not llm"`
-- [ ] 2.2 Full non-LLM suite passes: `uv run pytest -m "not llm" && uv run mypy src && uv run ruff check && uv run ruff format --check`
-- [ ] 2.3 CI workflow excludes LLM tests: `grep -q 'not llm' .github/workflows/ci.yml`
-- [ ] 2.4 Eval workflow is manual-only: `uv run python -c "import yaml,sys; d=yaml.safe_load(open('.github/workflows/eval.yml')); sys.exit(0 if list(d[True].keys())==['workflow_dispatch'] else 1)"`
+- [x] 2.1 Unit tests pass: `uv run pytest -m "not integration and not llm"`
+- [x] 2.2 Full non-LLM suite passes: `uv run pytest -m "not llm" && uv run mypy src && uv run ruff check && uv run ruff format --check`
+- [x] 2.3 CI workflow excludes LLM tests: `grep -q 'not llm' .github/workflows/ci.yml`
+- [x] 2.4 Eval workflow is manual-only: `uv run python -c "import yaml,sys; d=yaml.safe_load(open('.github/workflows/eval.yml')); sys.exit(0 if list(d[True].keys())==['workflow_dispatch'] else 1)"`
 
 #### Manual
 
-- [ ] 2.5 `uv run meal-prep plans generate --days 7` returns a valid plan in ≤ ~30 s with real credentials
+- [x] 2.5 `uv run meal-prep plans generate --days 7` returns a valid plan in ≤ ~30 s with real credentials
 - [ ] 2.6 `uv run meal-prep plans eval --runs 3` results recorded in the PR description (pass rate, repairs, p50/max seconds, cost per plan); pass rate after repairs ≥ 90 % across N = 1–7
 - [ ] 2.7 `ANTHROPIC_API_KEY` repo secret added and the eval workflow run once from the Actions tab
 
