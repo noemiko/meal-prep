@@ -265,14 +265,14 @@ Workflow change: after Phase 2, every change reaches `main` through a branch and
 
 #### Automated
 
-- [x] 2.1 Strict mode fails without a database: `CI_STRICT=1 DATABASE_URL=postgresql+psycopg://x:x@localhost:1/x uv run pytest -m integration` exits non-zero (and without `CI_STRICT` the same command skips and exits 0)
-- [x] 2.2 Full suite still passes locally: `uv run pytest && uv run mypy src && uv run ruff check && uv run ruff format --check`
-- [x] 2.3 Workflow file is valid YAML with a job named `checks`: `uv run python -c "import yaml,sys; d=yaml.safe_load(open('.github/workflows/ci.yml')); sys.exit(0 if 'checks' in d['jobs'] else 1)"`
-- [ ] 2.4 The `checks` job is green on this change's PR: `gh pr checks --required` (after protection) or `gh pr checks` reports `checks` pass
-- [ ] 2.5 Protection is active: `gh api repos/noemiko/meal-prep/branches/main/protection --jq '.required_status_checks.contexts, .enforce_admins.enabled'` prints `["checks"]` and `true`
+- [x] 2.1 Strict mode fails without a database: `CI_STRICT=1 DATABASE_URL=postgresql+psycopg://x:x@localhost:1/x uv run pytest -m integration` exits non-zero (and without `CI_STRICT` the same command skips and exits 0) — 0b35e11
+- [x] 2.2 Full suite still passes locally: `uv run pytest && uv run mypy src && uv run ruff check && uv run ruff format --check` — 0b35e11
+- [x] 2.3 Workflow file is valid YAML with a job named `checks`: `uv run python -c "import yaml,sys; d=yaml.safe_load(open('.github/workflows/ci.yml')); sys.exit(0 if 'checks' in d['jobs'] else 1)"` — 0b35e11
+- [x] 2.4 The `checks` job is green on this change's PR: `gh pr checks --required` (after protection) or `gh pr checks` reports `checks` pass — 0b35e11
+- [x] 2.5 Protection is active: `gh api repos/noemiko/meal-prep/branches/main/protection --jq '.required_status_checks.contexts, .enforce_admins.enabled'` prints `["checks"]` and `true` — 0b35e11
 
 #### Manual
 
-- [ ] 2.6 CI log shows integration tests and `test_semantic_query_ranks_soup_first` actually ran (not skipped), and a second run hits the fastembed cache
-- [ ] 2.7 A throwaway PR that breaks a guardrail (e.g. edits `examples/plans/valid_week.json` so a dinner is eaten on day 5 unfrozen) shows `checks` red and GitHub blocks the merge; PR closed afterwards
-- [ ] 2.8 A direct `git push` to `main` is rejected
+- [x] 2.6 CI log shows integration tests and `test_semantic_query_ranks_soup_first` actually ran (not skipped), and a second run hits the fastembed cache — 0b35e11
+- [x] 2.7 A throwaway PR that breaks a guardrail (e.g. edits `examples/plans/valid_week.json` so a dinner is eaten on day 5 unfrozen) shows `checks` red and GitHub blocks the merge; PR closed afterwards — 0b35e11
+- [x] 2.8 A direct `git push` to `main` is rejected — 0b35e11
