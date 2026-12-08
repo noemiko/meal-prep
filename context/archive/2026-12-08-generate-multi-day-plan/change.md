@@ -1,10 +1,10 @@
 ---
 change_id: generate-multi-day-plan
 title: Generate a multi-day plan
-status: implemented
+status: archived
 created: 2026-12-08
 updated: 2026-12-08
-archived_at: null
+archived_at: 2026-12-08T15:47:15Z
 ---
 
 ## Notes
